@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071c38">
-<title>潮汐突擊 ｜ TIDEFORCE · 百關戰役 1.6</title>
+<title>潮汐突擊 ｜ TIDEFORCE · 百關戰役 1.7</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:white;font-weight:800;--ink:#081c38;--blue:#12325e;--sky:#5ee4ff;--yellow:#ffda38;--u:min(1.2cqw,2cqh);--gap:clamp(12px,3.1cqw,50px)}
@@ -518,6 +518,32 @@ nav button{font-size:1.01em}
  #panel.heroView .spotlight{padding:.42em}
  .spotlight button{min-width:auto;padding:.35em .5em}
 }
+/* 頭目情報與裝甲圖鑑 */
+.dossier,.intel{display:grid;align-items:center;grid-template-columns:35% 1fr;gap:.9em;text-align:left;background:linear-gradient(120deg,#0d2549,#153f6b);border:1px solid #4e83ad;border-radius:1em;padding:.68em .95em .68em .58em;margin:.74em 0}
+.intel{grid-template-columns:49% 1fr;gap:1em}
+.scan{position:relative;background:radial-gradient(ellipse,#4aadd094,#0d3361bb 65%,#0c2751 96%),repeating-linear-gradient(0deg,#82edff77 0 1px,transparent 1px 17px),repeating-linear-gradient(90deg,#82edff77 0 1px,transparent 1px 17px);border-radius:.8em;border:1px solid #4072a2;overflow:hidden}
+.scan:after{content:'';position:absolute;inset:5%;border-block:2px solid #60f6ff77;mask-image:linear-gradient(90deg,#000 7%,transparent 7% 93%,#000 93%)}
+#portrait{position:static;display:block;width:100%;height:auto;filter:drop-shadow(0 .35em .28em #021731a6)}
+.dossier strong{font-size:1.34em;letter-spacing:.05em}
+.dossier b{margin-left:.75em;color:#ffe65e}
+.intel strong{color:#ffe65e}
+#panel .intel h2{margin-bottom:.22em}
+#panel .dossier p,#panel .intel p{color:#e4f6ff;line-height:1.45;font-weight:600;margin:.43em 0}
+.codexLink{color:#76f5ff;background:#051f41b0;border:1px solid #2686ad;border-radius:.55em;font-size:.94em;padding:.34em .9em}
+.codexLink i{width:.93em;height:.93em;transform:rotate(180deg)}
+.indexGrid,.paints{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em}
+.paints{display:flex;flex-wrap:wrap;gap:.35em;font-size:.91em}
+.indexGrid button,.paints button{padding:.6em .45em;background:#133966;box-shadow:0 2px #05162f;border:1px solid #4077ab;border-radius:.6em}
+.indexGrid small{font:bold .8em Arial;opacity:.75}
+.indexGrid button[aria-pressed=true],.paints button[aria-pressed=true]{background:linear-gradient(#ffeb73,#ffa817);border-color:#fff29b;color:#0e2e53;box-shadow:0 3px #b55907}
+@media(max-width:590px){
+ .dossier{grid-template-columns:34% 1fr;gap:.6em;padding:.6em}
+ .dossier strong{font-size:1.08em}.dossier b{margin-left:.38em;font-size:.94em}
+ .indexGrid{grid-template-columns:repeat(2,1fr)}
+ .intel{grid-template-columns:1fr;text-align:center;padding:.65em;gap:.6em}
+ .intel .scan{width:min(100%,31vh);margin:auto}
+ .paints{justify-content:center}
+}
 
 .cargoPod{display:block;width:100%;height:auto;overflow:visible;color:var(--tint,#59eaff);pointer-events:none}
 .cargoPod .tcDrop{animation:tcPodDrop .66s both;transform-origin:150px 193px}
@@ -920,13 +946,218 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return root;
   }
 
-  // 紅蟹鉗、橙色重砲與紫色電漿機甲。
+  // 主甲、暗甲、能量色。三種塗裝都共用同一份骨架與頂點座標。
+  const liveries = [
+    [[0xf22b38,0x8f0c2b,0xffb020],[0x167bea,0x152956,0x54fbff],[0xb377ff,0x561795,0xcdff56]],
+    [[0xff781c,0x782f2a,0xffeb54],[0x01bd98,0x004065,0xc9ff5f],[0xe93e98,0x7c194d,0x82fffe]],
+    [[0x9953f9,0x471293,0xff51e0],[0xff583d,0x681639,0xffeb4c],[0x348dff,0x101f78,0x5afff2]],
+    [[0x00c5ad,0x005776,0xa3ff44],[0xfc4558,0x80085d,0xffb82f],[0x586fff,0x192877,0x59faff]],
+    [[0xff234d,0x810530,0xffcb27],[0xab54ff,0x471384,0x6effea],[0xffb620,0x722019,0xff522b]],
+    [[0xe1faff,0x3c79cb,0x2ce9ff],[0xff9144,0x962239,0xffea6a],[0x9863ff,0x321b89,0xff83fe]],
+    [[0x621fbb,0x2a0b67,0xff46ad],[0x008cae,0x082e6b,0x71ffe5],[0xe62356,0x640b47,0xffac27]],
+    [[0x232239,0x100921,0xffc234],[0xc3314a,0x540636,0xfff16a],[0x384ece,0x130e47,0x62ffff]]
+  ];
+
+  function recolor(base, original, palette) {
+    const clone = base.clone();
+    const from = original.map(c => new Float32Array(new T.Color(c).toArray()));
+    const to = palette.map(c => new T.Color(c));
+    clone.traverse(o => {
+      if (!o.isMesh) return;
+      const src = o.geometry, g = new T.BufferGeometry();
+      g.setIndex(src.index);
+      g.setAttribute('position',src.attributes.position);
+      g.setAttribute('normal',src.attributes.normal);
+      g.boundingSphere = src.boundingSphere.clone();
+      const color = src.attributes.color.clone(), a = color.array;
+      for (let j=0;j<3;j++) {
+        const [red,green,blue] = from[j];
+        for(let i=0;i<a.length;i+=3) {
+          if(a[i]===red && a[i+1]===green && a[i+2]===blue) to[j].toArray(a,i);
+        }
+      }
+      g.setAttribute('color',color);
+      o.geometry = g;
+    });
+    return clone;
+  }
+
+  // 鰭、蜂翼和晶刃皆為雙面有厚度的稜面，依照左右手重新排列三角形。
+  function facet(part,s,points,z,depth,color,edge) {
+    const rim = points.map(([x,y]) => new T.Vector3(s*x,y,z));
+    const mid = rim.reduce((v,p) => v.add(p),new T.Vector3()).divideScalar(rim.length);
+    for(const sign of [-1,1]) {
+      const c = mid.clone();
+      c.z += sign*depth;
+      for(let j=0;j<rim.length;j++) {
+        let a=rim[j], b=rim[(j+1)%rim.length];
+        const n = new T.Triangle(a,b,c).getNormal(new T.Vector3());
+        if (n.z*sign<0) { [a,b]=[b,a]; n.negate(); }
+        tint.setHex(j===0 || sign<0 ? edge : color);
+        for (const pt of [a,b,c]) {
+          part.i.push(part.p.length/3);
+          part.p.push(pt.x,pt.y,pt.z);
+          part.n.push(n.x,n.y,n.z);
+          part.c.push(tint.r,tint.g,tint.b);
+        }
+      }
+    }
+  }
+
+  function crown(kind,p,h,paint,trim,glow) {
+    if (kind===3) {
+      // 獵鯊的雙排鋸齒與後掠背鰭。
+      h.oval(trim,0,0,0,1.07,.62,.88,24);
+      h.box(ink,0,-.17,.64,1.6,.58,.84,.21);
+      h.box(paint,0,.23,.23,1.83,.63,1.66,.26);
+      h.box(white,0,-.43,.75,1.38,.16,.67,.075);
+      for (let i=-4;i<=4;i++) {
+        const down=i%2===0;
+        h.tube(white,i*.158,down?-.13:-.285,1.077,down?.006:.118,.278,null,5,down?.118:.005);
+      }
+      h.rod(trim,[0,.24,-.49],[0,1.43,-1.03],.44,5,.014);
+      h.rod(paint,[0,.43,-.31],[0,1.43,-1.03],.334,5,.01);
+      h.rod(glow,[0,.48,.04],[0,1.43,-1.03],.069,6,.009);
+      for(const s of [-1,1]) {
+        facet(p,s,[[.88,1.67],[2.88,2.93],[2.43,1.37],[1.69,.8]],-.76,.22,paint,trim);
+        p.rod(glow,[s*1.28,1.88,-.638],[s*2.82,2.87,-.73],.081,6,.008);
+        h.box(ink,s*.581,.182,1.005,.677,.261,.145,.056,[0,0,s*.319]);
+        h.box(glow,s*.579,.162,1.089,.483,.116,.062,.02,[0,0,s*.319]);
+        for(let i=0;i<3;i++) h.box(trim,s*(.93+.072*i),-.049,.524-i*.168,.081,.344,.092,.029,[-.33,0,0]);
+      }
+    } else if (kind===4) {
+      // 四片展開的蜂翼、複眼和三叉后冠。
+      h.oval(paint,0,0,0,.849,.782,.778,24);
+      h.tube(glow,0,.773,0,.205,.817,null,6,.009);
+      h.rod(glow,[0,-.138,.654],[0,-.631,.939],.21,6,.017);
+      for(const s of [-1,1]) {
+        h.oval(ink,s*.388,.016,.514,.423,.45,.294,20);
+        h.oval(glow,s*.398,.008,.566,.353,.391,.277,16);
+        h.oval(white,s*.481,.153,.806,.086,.099,.041);
+        h.rod(ink,[s*.263,.413,-.131],[s*.86,1.003,-.133],.082);
+        h.oval(glow,s*.86,1.003,-.133,.149,.154,.14);
+        for (const [x,y,x2,y2] of [[3.376,3.514,2.711,3.618],[3.714,2.354,3.489,1.555]]) {
+          const pts=[[.85,1.48],[x,y],[x2,y2]];
+          facet(p,s,pts,-.963,.141,glow,paint);
+          for(let j=0;j<3;j++) {
+            const a=pts[j], b=pts[(j+1)%3];
+            p.rod(paint,[s*a[0],a[1],-.963],[s*b[0],b[1],-.963],.068,8);
+          }
+          p.rod(white,[s*.87,1.48,-.9],[s*(x+x2)/2,(y+y2)/2,-.894],.048,6,.017);
+        }
+      }
+    } else if (kind===5) {
+      h.box(paint,0,.026,0,1.854,1.245,1.556,.357);
+      h.box(trim,0,-.191,.689,1.517,.693,.817,.216);
+      h.box(paint,0,-.083,.939,1.143,.493,.73,.196);
+      h.rod(trim,[0,.013,1.059],[0,1.431,1.622],.343,7,.017);
+      h.rod(glow,[0,.091,1.157],[0,1.431,1.622],.304,7,.015);
+      h.rod(white,[0,.293,1.516],[0,1.431,1.622],.076,7,.007);
+      for (const s of [-1,1]) {
+        h.rod(paint,[s*.66,.328,0],[s*1.143,.877,-.165],.169,6,.027);
+        h.box(ink,s*.582,.171,.778,.632,.263,.227,.057,[0,0,s*.33]);
+        h.box(glow,s*.614,.153,.905,.357,.099,.06,.017,[0,0,s*.33]);
+        h.tube(ink,s*.281,-.113,1.292,.102,.108,axisZ,8);
+        for(let j=0;j<3;j++) {
+          const tip=[s*(1.144+j*.623),3.29-.33*j,-.752];
+          p.rod(trim,[s*(.879+j*.386),1.146,-.821],tip,.446,6,.017);
+          p.rod(glow,[s*(.932+j*.359),1.412,-.555],tip,.304,6,.012);
+        }
+      }
+    } else if (kind===6) {
+      h.oval(trim,0,.062,0,1.186,.551,.831,24);
+      h.oval(paint,0,.247,.083,1.189,.447,.765,24);
+      h.oval(ink,0,.031,.663,.922,.341,.293,24);
+      for (const s of [-1,1]) {
+        for(let j=0;j<3;j++) h.oval(glow,s*(.176+j*.213),.004+.05*j,.952-.046*j,.097-j*.012,.171-j*.028,.061);
+        h.rod(glow,[s*.799,.134,.171],[s*1.371,.706,.576],.148,7,.009);
+        facet(p,s,[[.72,1.64],[2.422,3.185],[3.942,3.626],[3.189,1.316],[2.542,.212]],-.821,.327,paint,trim);
+        facet(p,s,[[1.268,1.76],[2.493,3.053],[3.853,3.543],[2.922,2.17]],-.67,.226,glow,paint);
+        p.rod(glow,[s*3.91,3.561,-.795],[s*3.196,1.386,-.774],.021,7,.107);
+        p.rod(glow,[s*3.196,1.386,-.774],[s*2.548,.252,-.751],.107,7,.018);
+      }
+    } else {
+      // 雙層日輪和九枚放射狀日芒。
+      p.ring(trim,0,1.683,-.914,2.141,.208,null,56);
+      p.ring(glow,0,1.683,-.761,2.166,.112,null,56);
+      p.ring(glow,0,1.683,-.896,1.811,.041,null,48);
+      for(let i=-4;i<=4;i++) {
+        const x=Math.sin(i*PI/7),y=Math.cos(i*PI/7);
+        p.rod(glow,[2.124*x,1.683+2.124*y,-.904],[2.64*x,1.683+2.64*y,-.904],.143,5,.014);
+      }
+      h.oval(paint,0,.08,0,.761,.781,.738,28);
+      h.ring(glow,0,.08,.462,.606,.077,null,36);
+      h.oval(glow,0,.079,.671,.444,.323,.193,20);
+      h.oval(ink,0,.079,.835,.139,.291,.096,18);
+      for (const s of [-1,1]) {
+        facet(h,s,[[.14,.32],[1.236,.917],[.902,-.411],[.604,-.683]],.139,.211,paint,glow);
+        p.box(glow,s*.891,1.503,1.009,.729,.103,.108,.038,[0,0,s*.291]);
+      }
+    }
+  }
+
+  function arsenal(kind,a,s,paint,trim,glow) {
+    const x=.181*s, y=-.843;
+    a.tube(ink,x,y,.821,.479,.822,axisZ,18);
+    a.ring(glow,x,y,1.151,.443,.065);
+    a.oval(paint,0,.045,0,.712,.591,.808,18);
+    a.tube(trim,0,.011,.616,.449,.322,axisZ,16);
+    a.tube(glow,0,.011,.801,.33,.107,axisZ,6);
+    if (kind===3) {
+      a.box(paint,x,y,1.262,1.012,.84,.886,.201);
+      facet(a,s,[[-.167,-.538],[1.937,.708],[1.118,-.817],[.177,-1.196]],1.669,.263,trim,paint);
+      facet(a,s,[[.066,-.957],[1.937,.708],[1.187,-.903],[.233,-1.271]],1.753,.194,glow,paint);
+      a.tube(ink,x,y,1.819,.313,.271,axisZ,12);
+      a.tube(glow,x,y,1.955,.209,.051,axisZ,12);
+      return [x,y,2.012];
+    }
+    if (kind===4) {
+      a.tube(paint,x,y,1.316,.414,.841,axisZ,12,.311);
+      a.tube(glow,x,y,1.818,.288,.605,axisZ,6,.009);
+      a.tube(trim,0,.52,.077,.751,1.547,axisZ,6);
+      a.tube(paint,0,.52,.663,.794,.417,axisZ,6);
+      a.tube(ink,0,.52,.844,.694,.139,axisZ,6);
+      for (let j=-1;j<6;j++) {
+        const dx=j<0?0:.41*Math.sin(j*PI/3), dy=.52+(j<0?0:.41*Math.cos(j*PI/3));
+        a.tube(rim,dx,dy,.92,.194,.175,axisZ,12);
+        a.tube(ink,dx,dy,1.017,.159,.051,axisZ,12);
+        a.tube(glow,dx,dy,1.178,.122,.321,axisZ,8,.019);
+      }
+      return [0,.52,1.359];
+    }
+    if (kind===5) {
+      a.box(trim,x,y,1.201,1.622,1.536,1.449,.23);
+      a.box(paint,x,y,1.339,1.743,1.612,.906,.213);
+      for (let j=-1;j<=1;j++) {
+        a.box(glow,x+j*.485,y,1.818,.463,1.316,.551,.119);
+        a.box(white,x+j*.485,y+.193,2.077,.362,.701,.11,.047);
+      }
+      for(let j=-1;j<=1;j++) a.rod(glow,[s*.917,y+j*.405,1.192],[s*1.375,y+j*.582,1.328],.233,5,.012);
+      return [x,y,2.146];
+    }
+    if (kind===6) {
+      a.tube(trim,x,y,1.419,.707,.583,axisZ,3);
+      a.tube(glow,x,y,1.712,.722,.127,axisZ,3);
+      a.tube(ink,x,y,1.786,.559,.162,axisZ,3);
+      a.tube(glow,x,y,2.041,.336,.592,axisZ,5,.008);
+      for (let j=0;j<3;j++) {
+        const dx=x+.676*Math.cos(j*2*PI/3),dy=y+.676*Math.sin(j*2*PI/3);
+        a.tube(paint,dx,dy,1.43,.194,1.343,axisZ,6,.071);
+        a.oval(white,dx,dy,2.073,.092,.092,.111);
+      }
+      return [x,y,2.341];
+    }
+    a.tube(trim,x,y,1.201,.544,.449,axisZ,24);
+    a.ring(glow,x,y,1.429,.472,.076,null,28);
+    a.ring(glow,x,y,2.01,.626,.051,null,28);
+    a.oval(glow,x,y,2.012,.454,.454,.454,22);
+    a.oval(white,x,y,2.206,.328,.328,.329,18);
+    for(let j=0;j<8;j++) a.oval(paint,x+.631*Math.sin(j*PI/4),y+.631*Math.cos(j*PI/4),2.01,.097,.097,.101);
+    return [x,y,2.561];
+  }
+
   function titan(kind) {
-    const [paint, trim, glow] = [
-      [0xf22b38, 0x8f0c2b, 0xffb020],
-      [0xff781c, 0x782f2a, 0xffeb54],
-      [0x9953f9, 0x471293, 0xff51e0]
-    ][kind];
+    const [paint, trim, glow] = liveries[kind][0];
     const root = new T.Group();
     const body = anchor(root,'rig'), trunk = anchor(body,'trunk',0,1.32,0);
     const p = new Part(), h = new Part();
@@ -962,47 +1193,50 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       p.box(trim,s*.894,.184,.329,.633,.322,.759,.091);
       p.tube(steel,s*1.422,1.475,0,.464,.546,axisX,16);
     }
-    p.mesh(trunk,'chest');
-    h.box(ink,0,-.061,.107,1.499,.903,1.291,.238);
-    h.box(paint,0,.243,.004,1.581,.633,1.324,.194);
-    h.box(trim,0,-.36,.54,.893,.442,.634,.138);
-    h.box(steel,0,-.384,.827,.562,.247,.137,.056);
-    for (let j=-1;j<=1;j++) h.box(ink,j*.136,-.384,.902,.078,.156,.035);
-    if (kind===0) {
-      h.tube(steel,0,-.073,.732,.299,.211,axisZ,24);
-      h.ring(ink,0,-.073,.844,.246,.038);
-      h.oval(glow,0,-.073,.861,.218,.218,.129,20);
-      h.oval(white,0,-.073,.94,.126,.126,.081);
-    }
-    for (const s of [-1,1]) {
-      h.tube(trim,s*.749,.014,0,.341,.256,axisX,18);
-      h.tube(steel,s*.89,.014,0,.23,.097,axisX,16);
-      h.tube(glow,s*.948,.014,0,.146,.033,axisX,16);
-      h.box(paint,s*.41,.157,.683,.755,.227,.22,.061,[0,0,s*.209]);
-      h.box(white,s*.458,.537,-.106,.132,.068,.929,.028);
+    if (kind>=3) crown(kind,p,h,paint,trim,glow);
+    else {
+      h.box(ink,0,-.061,.107,1.499,.903,1.291,.238);
+      h.box(paint,0,.243,.004,1.581,.633,1.324,.194);
+      h.box(trim,0,-.36,.54,.893,.442,.634,.138);
+      h.box(steel,0,-.384,.827,.562,.247,.137,.056);
+      for (let j=-1;j<=1;j++) h.box(ink,j*.136,-.384,.902,.078,.156,.035);
       if (kind===0) {
-        h.rod(trim,[s*.626,.228,-.266],[s*.961,.57,-.167],.169,10,.126);
-        h.rod(amber,[s*.961,.57,-.167],[s*.925,.891,.023],.134,10,.015);
-      } else {
-        h.box(glow,s*.337,-.039,.768,.493,.146,.052,.025,[0,0,s*.19]);
-        h.box(white,s*.253,-.052,.799,.157,.087,.019);
+        h.tube(steel,0,-.073,.732,.299,.211,axisZ,24);
+        h.ring(ink,0,-.073,.844,.246,.038);
+        h.oval(glow,0,-.073,.861,.218,.218,.129,20);
+        h.oval(white,0,-.073,.94,.126,.126,.081);
       }
-      if (kind===1) {
-        pylon(trunk,s);
-      } else if (kind===2) {
-        h.rod(paint,[s*.504,.303,.354],[s*.89,.871,.207],.203,6,.022);
-        h.rod(glow,[s*.526,.303,.495],[s*.89,.834,.27],.077,6,.012);
-        const fin = new Part();
-        for (let j=0;j<3;j++) {
-          const a=[s*(.968+.17*j),1.108,-.801];
-          const b=[s*(1.7+.389*j),3.105-.287*j,-1.048];
-          fin.rod(trim,a,b,.315,6,.027);
-          fin.rod(paint,[a[0],a[1],a[2]+.157],b,.187,6,.014);
-          fin.rod(glow,[a[0],a[1],a[2]+.312],b,.065,6,.017);
+      for (const s of [-1,1]) {
+        h.tube(trim,s*.749,.014,0,.341,.256,axisX,18);
+        h.tube(steel,s*.89,.014,0,.23,.097,axisX,16);
+        h.tube(glow,s*.948,.014,0,.146,.033,axisX,16);
+        h.box(paint,s*.41,.157,.683,.755,.227,.22,.061,[0,0,s*.209]);
+        h.box(white,s*.458,.537,-.106,.132,.068,.929,.028);
+        if (kind===0) {
+          h.rod(trim,[s*.626,.228,-.266],[s*.961,.57,-.167],.169,10,.126);
+          h.rod(amber,[s*.961,.57,-.167],[s*.925,.891,.023],.134,10,.015);
+        } else {
+          h.box(glow,s*.337,-.039,.768,.493,.146,.052,.025,[0,0,s*.19]);
+          h.box(white,s*.253,-.052,.799,.157,.087,.019);
         }
-        fin.mesh(trunk,'fin'+s);
+        if (kind===1) {
+          pylon(trunk,s);
+        } else if (kind===2) {
+          h.rod(paint,[s*.504,.303,.354],[s*.89,.871,.207],.203,6,.022);
+          h.rod(glow,[s*.526,.303,.495],[s*.89,.834,.27],.077,6,.012);
+          const fin = new Part();
+          for (let j=0;j<3;j++) {
+            const a=[s*(.968+.17*j),1.108,-.801];
+            const b=[s*(1.7+.389*j),3.105-.287*j,-1.048];
+            fin.rod(trim,a,b,.315,6,.027);
+            fin.rod(paint,[a[0],a[1],a[2]+.157],b,.187,6,.014);
+            fin.rod(glow,[a[0],a[1],a[2]+.312],b,.065,6,.017);
+          }
+          fin.mesh(trunk,'fin'+s);
+        }
       }
     }
+    p.mesh(trunk,'chest');
     h.mesh(trunk,'head',0,2.259,.09);
     for (const s of [-1,1]) {
       const leg = new Part(), shin = new Part();
@@ -1026,47 +1260,53 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const a = new Part();
       a.rod(ink,[0,0,0],[s*.175,-.935,.329],.342);
       a.rod(steel,[s*.175,-.935,.329],[s*.162,-.768,.994],.28);
-      a.box(trim,0,-.12,0,1.136,1.066,1.347,.198);
-      a.box(paint,s*.084,.127,.006,1.306,.817,1.534,.186,[0,0,-s*.094]);
-      a.box(white,s*.286,.146,.011,.231,.843,1.556,.068,[0,0,-s*.094]);
-      a.box(ink,s*.11,.097,.781,.765,.277,.117,.058);
-      for (let j=-1;j<=1;j++) a.box(glow,s*.11+j*.209,.107,.848,.103,.135,.035,0,[0,0,.326]);
-      a.tube(ink,s*.613,-.452,.014,.351,.194,axisX,20);
-      a.tube(steel,s*.718,-.452,.014,.247,.064,axisX,18);
-      a.tube(rim,s*.759,-.452,.014,.134,.046,axisX,16);
-      if (kind===0) {
-        a.box(trim,s*.153,-.844,.968,1.148,.853,.929,.229);
-        a.tube(steel,s*.153,-.844,1.392,.36,.293,axisZ,16);
-        a.tube(glow,s*.153,-.844,1.542,.267,.037,axisZ,16);
-        for (const t of [-1,1]) {
-          a.rod(paint,[s*.158,-.845+t*.24,.999],[s*.224,-.845+t*.516,1.76],.31,8,.228);
-          a.rod(paint,[s*.224,-.845+t*.516,1.76],[s*.225,-.845+t*.336,2.166],.237,8,.148);
-          a.rod(rim,[s*.225,-.845+t*.336,2.166],[s*.143,-.845+t*.084,2.368],.154,8,.019);
+      let tip;
+      if(kind>=3) tip = arsenal(kind,a,s,paint,trim,glow);
+      else {
+        a.box(trim,0,-.12,0,1.136,1.066,1.347,.198);
+        a.box(paint,s*.084,.127,.006,1.306,.817,1.534,.186,[0,0,-s*.094]);
+        a.box(white,s*.286,.146,.011,.231,.843,1.556,.068,[0,0,-s*.094]);
+        a.box(ink,s*.11,.097,.781,.765,.277,.117,.058);
+        for (let j=-1;j<=1;j++) a.box(glow,s*.11+j*.209,.107,.848,.103,.135,.035,0,[0,0,.326]);
+        a.tube(ink,s*.613,-.452,.014,.351,.194,axisX,20);
+        a.tube(steel,s*.718,-.452,.014,.247,.064,axisX,18);
+        a.tube(rim,s*.759,-.452,.014,.134,.046,axisX,16);
+        if (kind===0) {
+          a.box(trim,s*.153,-.844,.968,1.148,.853,.929,.229);
+          a.tube(steel,s*.153,-.844,1.392,.36,.293,axisZ,16);
+          a.tube(glow,s*.153,-.844,1.542,.267,.037,axisZ,16);
+          for (const t of [-1,1]) {
+            a.rod(paint,[s*.158,-.845+t*.24,.999],[s*.224,-.845+t*.516,1.76],.31,8,.228);
+            a.rod(paint,[s*.224,-.845+t*.516,1.76],[s*.225,-.845+t*.336,2.166],.237,8,.148);
+            a.rod(rim,[s*.225,-.845+t*.336,2.166],[s*.143,-.845+t*.084,2.368],.154,8,.019);
+          }
+        } else if (kind===1) {
+          a.tube(trim,s*.126,-.891,.967,.623,1.143,axisZ,24);
+          a.tube(steel,s*.126,-.891,1.466,.568,.316,axisZ,24);
+          a.tube(ink,s*.126,-.891,2.068,.539,.17,axisZ,24);
+          for(let j=0;j<6;j++) {
+            const x=s*.126+Math.cos(j*PI/3)*.339, y=-.891+Math.sin(j*PI/3)*.339;
+            a.tube(rim,x,y,1.977,.139,.849,axisZ,12);
+            a.tube(ink,x,y,2.402,.103,.048,axisZ,12);
+            a.tube(amber,x,y,2.429,.064,.017,axisZ,12);
+          }
+        } else {
+          a.tube(ink,s*.178,-.72,.968,.471,1.144,axisZ,16);
+          a.tube(paint,s*.178,-.72,1.136,.519,.576,axisZ,16);
+          a.ring(glow,s*.178,-.72,1.446,.427,.068);
+          a.ring(glow,s*.178,-.72,1.901,.505,.057);
+          a.oval(glow,s*.178,-.72,1.679,.368,.368,.524,16);
+          a.oval(white,s*.178,-.72,1.944,.211,.211,.315);
+          for(let j=0;j<3;j++) {
+            const x=s*.178+Math.sin(j*2*PI/3)*.491, y=-.72+Math.cos(j*2*PI/3)*.491;
+            a.tube(trim,x,y,1.785,.123,1.234,axisZ,8,.057);
+          }
         }
-      } else if (kind===1) {
-        a.tube(trim,s*.126,-.891,.967,.623,1.143,axisZ,24);
-        a.tube(steel,s*.126,-.891,1.466,.568,.316,axisZ,24);
-        a.tube(ink,s*.126,-.891,2.068,.539,.17,axisZ,24);
-        for(let j=0;j<6;j++) {
-          const x=s*.126+Math.cos(j*PI/3)*.339, y=-.891+Math.sin(j*PI/3)*.339;
-          a.tube(rim,x,y,1.977,.139,.849,axisZ,12);
-          a.tube(ink,x,y,2.402,.103,.048,axisZ,12);
-          a.tube(amber,x,y,2.429,.064,.017,axisZ,12);
-        }
-      } else {
-        a.tube(ink,s*.178,-.72,.968,.471,1.144,axisZ,16);
-        a.tube(paint,s*.178,-.72,1.136,.519,.576,axisZ,16);
-        a.ring(glow,s*.178,-.72,1.446,.427,.068);
-        a.ring(glow,s*.178,-.72,1.901,.505,.057);
-        a.oval(glow,s*.178,-.72,1.679,.368,.368,.524,16);
-        a.oval(white,s*.178,-.72,1.944,.211,.211,.315);
-        for(let j=0;j<3;j++) {
-          const x=s*.178+Math.sin(j*2*PI/3)*.491, y=-.72+Math.cos(j*2*PI/3)*.491;
-          a.tube(trim,x,y,1.785,.123,1.234,axisZ,8,.057);
-        }
+        tip=[s*.153,kind===2?-.72:-.844,kind===0?1.589:2.442];
       }
       const arm=a.mesh(trunk,'arm'+s,s*1.846,1.445,0);
-      anchor(arm,s===-1?'muzzle':'muzzleR',s*.153,kind===2?-.72:-.844,kind===0?1.589:2.442);
+      anchor(arm,s===-1?'muzzle':'muzzleR',...tip);
+      anchor(arm,'muzzle'+s,...tip);
     }
     return root;
 
@@ -1151,9 +1391,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       return lightweight ? instance('field'+skin, () => fieldTrooper(skin)) : instance('soldier'+skin, () => trooper(skin,false));
     },
     bot() { return instance('bot', () => trooper(0,true)); },
-    boss(index = 0) {
-      const kind = Math.max(0, Math.trunc(finite(index)))%3;
-      return instance('boss'+kind, () => titan(kind));
+    boss(kind = 0, variant = 0) {
+      kind = Math.max(0,Math.trunc(finite(kind))) % liveries.length;
+      variant = Math.max(0,Math.trunc(finite(variant))) % 3;
+      const key = 'boss'+kind;
+      if (!variant) return instance(key, () => titan(kind));
+      return instance(key+':'+variant, () => {
+        if (!prototypes.has(key)) prototypes.set(key,titan(kind));
+        return recolor(prototypes.get(key),liveries[kind][0],liveries[kind][variant]);
+      });
+    },
+    bossColor(kind = 0, variant = 0) {
+      return liveries[Math.max(0,Math.trunc(finite(kind)))%liveries.length][Math.max(0,Math.trunc(finite(variant)))%3][2];
     },
     pose
   };
@@ -1168,8 +1417,38 @@ window.Campaign = {
   volumes:['潮線行動','烈潮遠征','極夜決戰','荒沙遺跡','翡翠深海','鋼鐵艦隊','雷暴天穹','星環遠征','終焉王城'],
   regions:[['蔚藍群島','暮光海峽','極光群礁'],['珊瑚浮港','熔岩斷層','水晶冰灣'],['雲帆空港','雷鳴礁塔','永夜星城'],
     ['金砂古道','赤岩神殿','星盤秘城'],['翠浪濕地','海藻迷宮','深淵之眼'],['鐵甲船廠','浮海工城','旗艦堡壘'],['雲梯高地','雷霆峽谷','風眼天宮'],['月影基地','碎星軌道','星環樞紐'],['終焉王城']],
-  skills:['裂地重拳','熔火連射','雙極雷暴'],
-  bosses:['鋼鉗守衛','燼火重砲','深淵王座'],
+  skills:['裂地重拳','熔火連射','雙極雷暴','潮刃橫掃','追獵飛彈','冰壁夾擊','折光射線','黑日墜落'],
+  bosses:['鋼鉗守衛','燼火重砲','深淵王座','碧刃獵鯊','緋翼蜂后','霜角巨犀','幻潮魔魟','日蝕神環'],
+  paints:[
+    ['赤鋼','深海','紫晶'],['熔岩','翡翠','霓虹'],['幽紫','緋焰','極光'],['碧海','珊瑚','靛藍'],
+    ['緋紅','紫電','琥珀'],['冰川','焰角','紫霜'],['幻紫','深潮','紅霞'],['黑金','紅日','月蝕']
+  ],
+  tactics:[
+    '重拳鎖定所在車道。等紅區亮起再移動。',
+    '重砲連射兩次。第一砲閃過後，留意下一次瞄準。',
+    '雷暴同時封兩道。移到唯一的空隙，可回復 16 點能量。',
+    '刀刃橫掃三道。先遠離起點，等起點的紅光消失再切回去。',
+    '三發飛彈逐次瞄準。後兩發還會封住上次瞄準的車道。',
+    '先砸兩側，再砸中央。先往中間靠，再往沒亮紅的那側躲。',
+    '中央持續受攻擊。安全道在左右兩端交替，直接點選另一端。',
+    '同一個安全道能躲過前兩擊。第三擊會封住它，立刻換道。'
+  ],
+  // 每八關各出現一次，換組時改變順序。最後四關為王城守軍。
+  bossOrder:[
+    [0,3,1,4,2,5,6,7],
+    [3,2,4,5,1,0,6,7],
+    [4,3,0,1,5,7,2,6],
+    [4,0,5,2,7,6,3,1],
+    [2,7,6,0,5,1,3,4],
+    [6,0,1,2,4,7,5,3],
+    [2,6,1,7,5,0,3,4],
+    [1,6,5,3,2,7,4,0],
+    [5,6,1,3,4,2,0,7],
+    [5,4,2,1,0,3,7,6],
+    [2,5,3,0,4,1,7,6],
+    [3,2,0,4,6,7,1,5],
+    [4,6,7,0]
+  ],
   maps:[
     ['晴海前哨','GXEWYGHBA',0,5],
     ['雙帆航道','AGHXEKGBYH',0,6],
@@ -1902,16 +2181,69 @@ const tierLimit=stars=>Math.min(maxTech,3+Math.floor(stars.filter(Boolean).lengt
 const baseTech=()=>Array(6).fill(0);
 const cooldown=(hero,level,points=0)=>Math.round(scope.Heroes.list[hero].cd*(100-3*level-3*scope.Heroes.rank(points)))/100;
 const firstBonus=id=>60+25*Math.max(0,Math.floor(id/12)-2)+(id===L-1?500:id>=36&&(id+1)%12===0?180:0);
-const bossName=id=>{
-  const z=cfg.maps[id][2],book=Math.floor(id/12);
-  if(book<3)return cfg.bosses[z];
-  if(book===8)return ['王城禁衛','王座先鋒','黑曜君主','終焉之王'][id-96];
-  return [
-    ['石甲巨鉗','流沙重砲','遺跡守望者'],['海溝獵手','漩渦砲艦','碧海之眼'],
-    ['鐵拳艦長','艦隊巨砲','鋼鐵主宰'],['疾風戰將','雷雲轟擊者','風暴之心'],
-    ['星塵巨像','軌道砲塔','星環核心']
-  ][book-3][z];
+const bossProfile=id=>{
+  const group=Math.floor(id/8),kind=cfg.bossOrder[group][id%8],royal=id===L-1;
+  const variant=group%3;
+  return {kind,variant,royal,name:royal?'終焉之王':cfg.bosses[kind]};
 };
+const bossName=id=>bossProfile(id).name;
+const beats=[1,2,1,3,3,2,2,3];
+const except=safe=>[0,1,2].filter(k=>k!==safe);
+// 一段攻擊只取樣一次。紅區一旦亮起，換道、緩速、半血都不會改變本次落點。
+function attackLanes(g,raging){
+  const b=g.boss,lane=current(g),i=b.beat;
+  const side=(b.round+g.id+b.variant)%2?2:0;
+  switch(b.kind){
+    case 3:{
+      const target=side===0?i:2-i;
+      return i&&raging?[target,i===1?side:1]:[target];
+    }
+    case 4:{
+      const prior=b.aim;
+      b.aim=lane;
+      return i?[lane,prior===lane?(lane+1+side/2)%3:prior]:[lane];
+    }
+    case 5:return !i?[0,2]:raging?[1,side]:[1];
+    case 6:
+      if(!i)b.safe=lane===1?side:2-lane;
+      return except(i?2-b.safe:b.safe);
+    case 7:
+      if(!i)b.safe=(lane+1+side/2)%3;
+      return except(i===2?(b.safe+1+side/2)%3:b.safe);
+    default:{
+      const dual=g.book>=3&&(raging||g.book===8||b.step%3!==1);
+      if(dual||b.kind===2||(g.book===2&&b.step%3!==1)||(g.book===1&&b.step%3===2))
+        return [lane,(lane+1+((b.step+g.id)%2))%3];
+      if(b.kind===1&&!i)return [lane,(lane+1+(b.round%2))%3];
+      return [lane];
+    }
+  }
+}
+function resetChain(b){
+  b.hot=[];b.wind=0;b.beat=0;b.round++;
+}
+function beginAttack(g){
+  const b=g.boss,half=b.hp<=b.max*.5,raging=g.id>=36&&half;
+  const area=g.book>0&&!b.salvo&&half;
+  if(area){
+    b.salvo=true;b.beat=0;b.hot=[0,1,2];
+  }else b.hot=attackLanes(g,raging);
+  b.step++;
+  const warning=g.id<36?1.48-g.n*.043:1.04-(g.id-36)*.0025-(raging?.12:0);
+  const pace=b.kind===7&&!b.beat ? .22 : b.kind>=3&&b.beat ? -.14 : 0;
+  b.wind=b.duration=(area?2.1:Math.max(b.kind>=3 ? .84 : .75,warning+pace))*(g.slow?1.3:1);
+  emit(g,'warn',{raging,area,lanes:b.hot,beat:b.beat,count:area?1:beats[b.kind]});
+}
+function recover(g){
+  const b=g.boss,follow=b.hot.length<3&&b.beat+1<beats[b.kind];
+  if(follow){
+    b.beat++;b.hot=[];
+    b.until=g.slow ? .9 : b.kind===7 ? .38 : .32;
+  }else{
+    resetChain(b);
+    b.until=Math.max(g.slow?.9:.44,(g.slow?1.6:1.08)-.02*g.n);
+  }
+}
 function formation(g){
   // 主體寬度 2.46，護盾外沿也留在門柱內側（±1.43）。人多時增加縱列。
   const count=cap(Number.isFinite(g?.crew)?Math.trunc(g.crew):0,0,MAX_CREW);
@@ -2034,7 +2366,7 @@ function create(index,save,day=''){
     pulsePower:32+12*tech[3],boostTime:4.5+.3*tech[5],stasis:0,rush:0,recharge:0,day,zone,par,name,slow:hasAssist,rows,speed,length:rows.at(-1).d+13,dist:0,
     state:'road',lane:1,x:1,t:0,crew:5+tech[0],shield:Math.min(3,tech[2]),power:1,tech:tech[1],
     guard:0,blocks:0,saved:0,frenzy:0,peak:5+tech[0],kills:0,coins:0,loss:0,energy:hasAssist?100:40+tech[3]*5,pulses:0,cd:0,events:[],next:0,
-    boss:{hp,max:hp,limit:bossLimit(id,hp,day,hasAssist),salvo:false,t:0,until:.88,step:0,hot:[],wind:0,hit:0},reason:''};
+    boss:{...bossProfile(id),beat:0,round:0,aim:1,safe:1,hp,max:hp,limit:bossLimit(id,hp,day,hasAssist),salvo:false,t:0,until:.88,step:0,hot:[],wind:0,hit:0},reason:''};
 }
 function move(g,lane){if(Number.isFinite(lane)&&(g.state==='road'||g.state==='boss'))g.lane=cap(Math.round(lane),0,2)}
 function emit(g,type,info={}){g.events.push({type,...info})}
@@ -2114,13 +2446,13 @@ function shot(g,c,d,amount){
 function bossHit(g,amt){
   const b=g.boss;
   b.hp=Math.max(0,b.hp-amt);b.hit=.085;
-  if(!b.hp){g.state='won';emit(g,'won')}
+  if(!b.hp){resetChain(b);g.state='won';emit(g,'won')}
 }
 function pulse(g){
   if(g.energy<100||!['road','boss'].includes(g.state))return false;
   if(g.state==='road'&&!g.rows.slice(g.next,g.next+2).some(r=>r.d-g.dist<=22&&r.cells.some(targetable)))return false;
   g.energy=0;g.pulses++;emit(g,'pulse',{counter:g.state==='boss'&&g.boss.hot.length===3});
-  if(g.state==='boss'){if(g.boss.wind>0){g.boss.hot=[];g.boss.wind=0;g.boss.until=1.7}bossHit(g,g.pulsePower)}
+  if(g.state==='boss'){if(g.boss.wind>0||g.boss.beat){resetChain(g.boss);g.boss.until=1.7}bossHit(g,g.pulsePower)}
   else for(let j=g.next;j<g.rows.length;j++){
     const r=g.rows[j],d=r.d-g.dist;if(d>22)break;
     for(const c of r.cells)if(c)shot(g,c,d,30);
@@ -2180,7 +2512,7 @@ function tick(g,dt){
   }else{
     b.t+=dt;
     if(b.t>=b.limit-1e-8){
-      b.t=b.limit;b.wind=0;b.hot=[];
+      b.t=b.limit;resetChain(b);
       g.state='lost';g.reason='頭目撤離';emit(g,'lost');return;
     }
     if(b.wind>0){
@@ -2192,25 +2524,11 @@ function tick(g,dt){
           const impact=4+g.zone+2*g.book+Math.floor(g.crew*(.18+.015*g.book));
           damage(g,area?Math.ceil(impact*1.35):impact,area?'全域轟炸':'頭目砲擊',protectedAtHit);
         }
-        else {emit(g,'dodge');g.energy=Math.min(100,g.energy+(g.zone===2?16:6))}
-        b.hot=[];
-        const combo=g.zone===1&&b.step%2;
-        b.until=Math.max(g.slow?.9:.44,(g.slow?1.6:1.08)-.02*g.n-(combo?.36:0));
+        else {emit(g,'dodge');g.energy=Math.min(100,g.energy+(b.kind===2?16:6))}
+        recover(g);
         if(g.state==='lost')return;
       }
-    }else if((b.until-=worldDt)<=0){
-      const lane=current(g),area=g.book>0&&!b.salvo&&b.hp<=b.max*.5;
-      b.hot=[lane];
-      const raging=g.id>=36&&b.hp<=b.max*.5;
-      const dual=g.book>=3&&(raging||g.book===8||b.step%3!==1);
-      if(area){b.salvo=true;b.hot=[0,1,2]}
-      else if(dual||g.zone===2||(g.book===2&&b.step%3!==1)||(g.book===1&&b.step%3===2))b.hot.push((lane+1+((b.step+g.id)%2))%3);
-      else if(g.zone===1&&b.step%2===0)b.hot.push((lane+1+(Math.floor(b.step/2)%2))%3);
-      b.step++;
-      const warning=g.id<36?1.48-g.n*.043:1.04-(g.id-36)*.0025-(raging?.12:0);
-      b.wind=b.duration=(area?2.1:Math.max(.75,warning))*(g.slow?1.3:1);
-      emit(g,'warn',{raging,area,lanes:b.hot});
-    }
+    }else if((b.until-=worldDt)<=0)beginAttack(g);
   }
   if((g.cd-=dt)>0)return;
   g.cd+=(.168-.014*(g.power-1))*(g.frenzy>0?.7:1);
@@ -2246,7 +2564,7 @@ function finish(g,save){
   s.gold=whole(s.gold+pay);
   return {pay,bonus,score,stars,win};
 }
-scope.Rules={armor,timeToHit,covered,roadRisk,botCount,botDamage,tierLimit,maxTech,cooldown,firstBonus,bossName,formation,skill,MAX_CREW,clean,create,move,tick,pulse,finish,current,dailyKey,dailyMap,unlocked,shops,price,buy};
+scope.Rules={armor,timeToHit,covered,roadRisk,botCount,botDamage,tierLimit,maxTech,cooldown,firstBonus,bossProfile,bossName,formation,skill,MAX_CREW,clean,create,move,tick,pulse,finish,current,dailyKey,dailyMap,unlocked,shops,price,buy};
 })(window);
 
 </script>
@@ -2793,8 +3111,9 @@ scope.Rules={armor,timeToHit,covered,roadRisk,botCount,botDamage,tierLimit,maxTe
       this.trails=mesh(new T.CylinderGeometry(1,1,1,9),140,.29);
       this.rings=mesh(new T.TorusGeometry(1,.046,6,44),40);
       this.orbs=mesh(new T.SphereGeometry(1,16,10),54);
-      this.bloom=mesh(new T.SphereGeometry(1,16,10),36,.28);
+      this.bloom=mesh(new T.SphereGeometry(1,16,10),56,.28);
       this.rocks=mesh(new T.OctahedronGeometry(1),72,1,true);
+      this.cones=mesh(new T.ConeGeometry(1,1,12),12);
       this.cache=new WeakMap();
       this.vectors=Array.from({length:20},()=>new T.Vector3());
       this.clear();
@@ -2806,10 +3125,13 @@ scope.Rules={armor,timeToHit,covered,roadRisk,botCount,botDamage,tierLimit,maxTe
       if(!g||!e)return;
       if(e.type==='won'||e.type==='lost'||e.type==='boss'){this.clear();return}
       if(g.state!=='boss')return;
-      if(e.type==='pulse'&&this.phase==='charge'){this.clear();return}
+      if(e.type==='pulse'){this.clear();return}
       if(e.type!=='warn'&&e.type!=='blast')return;
       this.g=g;this.time=0;
       this.phase=e.type==='warn'?'charge':'impact';
+      if(e.type==='warn')this.beat=e.beat??g.boss.beat??0;
+      this.color=Units.bossColor(g.boss.kind,g.boss.variant);
+      this.recolor=g.boss.variant>0;
       this.lanes=Array.from(new Set(e.lanes||g.boss.hot||[])).filter(v=>v===0||v===1||v===2).sort((a,b)=>a-b);
       if(!this.lanes.length)this.clear();
     }
@@ -2848,7 +3170,7 @@ scope.Rules={armor,timeToHit,covered,roadRisk,botCount,botDamage,tierLimit,maxTe
       let rig=this.cache.get(m);
       if(!rig){
         const find=key=>m.getObjectByName(key);
-        rig={arms:[find('arm-1'),find('arm1')],trunk:find('trunk'),head:find('head'),tips:[find('muzzle'),find('muzzleR')]};
+        rig={arms:[find('arm-1'),find('arm1')],trunk:find('trunk'),head:find('head'),tips:[find('muzzle-1'),find('muzzle1')]};
         this.cache.set(m,rig);
       }
       const a=smooth(0,.56,p),s=smooth(.72,1,p);
@@ -2867,10 +3189,31 @@ scope.Rules={armor,timeToHit,covered,roadRisk,botCount,botDamage,tierLimit,maxTe
           arm.rotation.x+=.21*wind-.18*kick;
           arm.position.z+=.25*wind-.64*kick;
           arm.position.y+=.26*wind+.08*kick;
-        }else{
+        }else if(k===2){
           arm.rotation.x+=charge?-.51*a+.73*s:.22*recover;
           arm.position.y+=.22*wind+.12*side*sin(this.time*14)*wind;
           arm.position.z+=.34*punch;
+        }else if(k===3){
+          const swing=side*(this.beat%2?-1:1);
+          arm.rotation.x+=swing*(.46*wind-.82*punch);
+          arm.position.z+=swing*(.46*wind-.96*punch);
+        }else if(k===4){
+          const kick=Math.max(0,sin((p-.32-i*.14)*PI*4))*wind;
+          arm.rotation.x-=.28*wind+.12*kick;
+          arm.position.z-=.35*kick;
+          arm.position.y+=.32*wind;
+        }else if(k===5){
+          arm.rotation.x+=-.89*wind+1.44*punch;
+          arm.position.y+=.50*wind-1.12*punch;
+          arm.position.z+=.43*punch;
+        }else if(k===6){
+          arm.rotation.x+=-.12*wind+.34*punch;
+          arm.position.z+=.62*punch;
+          arm.position.y+=.42*side*wind*cos(PI*p);
+        }else{
+          arm.rotation.x-=.61*wind-.50*punch;
+          arm.position.y+=.85*wind-.98*punch;
+          arm.position.z+=.37*punch;
         }
       }
       const lean=k===0?(charge?-.19*a+.42*s:.23*recover):k===2?(charge?-.13*a+.25*s:.12*recover):-.07*wind;
@@ -2878,13 +3221,27 @@ scope.Rules={armor,timeToHit,covered,roadRisk,botCount,botDamage,tierLimit,maxTe
       rig.trunk.position.y-=(k===0?.24:.08)*punch;
       rig.head.rotation.x-=lean*.65;
       rig.trunk.rotation.y+=sin(this.time*11)*wind*(k===1?.092:.027);
+      if(k===3){
+        const twist=(.37*wind-.78*punch)*(this.beat%2?-1:1);
+        rig.trunk.rotation.y+=twist;
+        rig.head.rotation.y-=twist*.74;
+        rig.trunk.rotation.z+=twist*.31;
+      }else if(k===5){
+        rig.trunk.rotation.x+=.42*punch-.12*wind;
+        rig.trunk.position.y-=.28*punch;
+      }else if(k===6){
+        rig.trunk.rotation.z+=.19*cos(PI*p)*wind;
+      }else if(k===7){
+        rig.trunk.position.y+=.28*wind;
+        rig.head.rotation.x+=.34*punch-.16*wind;
+      }
       m.updateMatrixWorld(true);
       for(let j=0;j<2;j++)rig.tips[j].getWorldPosition(this.vectors[j]);
     }
     // 兩臂將能量匯入三個固定砲陣，鎖定時外圈逐漸收攏，避開前方的車道警示。
     salvo(k,p,fade,impact){
-      const vs=this.vectors,hot=k===0?0xff441d:k===1?0xff8b1c:0xac5bff;
-      const edge=k===2?0x8bffff:0xffef81,focus=smooth(0,1,p);
+      const vs=this.vectors,hot=k>2||this.recolor?this.color:k===0?0xff441d:k===1?0xff8b1c:0xac5bff;
+      const edge=k>2?0xfffaff:k===2?0x8bffff:0xffef81,focus=smooth(0,1,p);
       for(let lane=0;lane<3;lane++){
         const a=vs[13+lane].set((lane-1)*3.7,1.66,-7);
         const radius=(.90-.36*focus)*fade;
@@ -2911,7 +3268,7 @@ scope.Rules={armor,timeToHit,covered,roadRisk,botCount,botDamage,tierLimit,maxTe
     }
     windup(k,p){
       const t=this.time,vs=this.vectors,ramp=smooth(0,.42,p);
-      const c=k===0?0xff4115:k===1?0xff8712:0xac5bff;
+      const c=this.recolor?this.color:k===0?0xff4115:k===1?0xff8712:0xac5bff;
       const h=k===2?0x87ffff:0xffe359;
       for(let i=0;i<2;i++){
         const a=vs[i],side=i?1:-1;
@@ -2941,7 +3298,7 @@ scope.Rules={armor,timeToHit,covered,roadRisk,botCount,botDamage,tierLimit,maxTe
     }
     strike(k,t){
       const vs=this.vectors,fade=1-smooth(.24,.70,t);
-      const hot=k===2?0x9454ff:k===1?0xff941f:0xff4e16;
+      const hot=this.recolor?this.color:k===2?0x9454ff:k===1?0xff941f:0xff4e16;
       const edge=k===2?0x60efff:0xffdf4a;
       const all=this.lanes.length===3;
       if(all)this.salvo(k,1,fade,true);
@@ -3014,15 +3371,178 @@ scope.Rules={armor,timeToHit,covered,roadRisk,botCount,botDamage,tierLimit,maxTe
         }
       }
     }
+    // 砲口到落點的弧線。射程只由本次鎖定的車道及倒數進度決定。
+    curve(out,a,b,u,drift,lift){
+      const h=4*u*(1-u);
+      out.lerpVectors(a,b,u);
+      out.x+=drift*h;out.y+=lift*h;
+      return out;
+    }
+    slash(a,b,p,charge,fade,side){
+      const vs=this.vectors,c=this.color;
+      const u=smooth(.57,1,p);
+      const center=this.curve(vs[3],a,b,u,side*.55,.64);
+      const r=(.36+.99*smooth(0,.62,p))*fade;
+      const v=vs[4],w=vs[5],t=charge?0:this.time;
+      for(let n=0;n<=20;n++){
+        const angle=(n/20-.5)*PI*.88,dx=sin(angle)*r;
+        const x=dx*.84,y=dx*.52*side;
+        w.set(center.x+x,center.y+y+r*.38,center.z+(cos(angle)-.83)*r+1.2*t);
+        if(n){
+          const size=(.02+.095*sin(PI*(n-.5)/20))*fade;
+          this.line(v,w,size*3,c,true);
+          this.line(v,w,size*1.30,c);
+          v.z+=size;w.z+=size;
+          this.line(v,w,size*.68,0xf6ffff);
+          v.z-=size;w.z-=size;
+          v.y+=size*.35;w.y+=size*.35;
+          v.z-=.37;w.z-=.37;
+          this.line(v,w,size*.42,0xeafffb);
+          w.z+=.37;w.y-=size*.35;
+        }
+        v.copy(w);
+      }
+    }
+    missile(a,b,p,side){
+      const vs=this.vectors,c=this.color;
+      const u=smooth(side<0?.27:.43,1,p);
+      if(u<=0)return;
+      const body=this.curve(vs[3],a,b,u,side*.66,1.75);
+      const nose=this.curve(vs[4],a,b,u+.01,side*.66,1.75);
+      const dir=vs[5].subVectors(nose,body).normalize();
+      const tail=vs[6].copy(body).addScaledVector(dir,-.42);
+      nose.copy(body).addScaledVector(dir,.21);
+      this.line(tail,nose,.145,0x303046);
+      this.line(body,nose,.16,0xfff8de);
+      const tip=vs[7].copy(nose).addScaledVector(dir,.18);
+      this.put(this.cones,c,tip,.165,.36,.165,this.quat.setFromUnitVectors(this.axis,dir));
+      this.orb(tail,.22,c);
+      const prev=vs[8].copy(tail),next=vs[9];
+      for(let n=1;n<=7;n++){
+        const h=u-n*.047;
+        if(h<0)break;
+        this.curve(next,a,b,h,side*.66,1.75);
+        const r=.135*(1-n/8);
+        this.line(prev,next,r*2,c,true);
+        this.line(prev,next,r,n>3?c:0xfffaaf);
+        prev.copy(next);
+      }
+    }
+    freeze(a,b,p,fade){
+      const vs=this.vectors,c=this.color,front=smooth(.68,1,p);
+      for(let n=0;n<10;n++){
+        const grow=sat((front*11-n)/2)*fade;
+        if(!grow)continue;
+        const v=vs[3].lerpVectors(a,b,n/9);
+        v.x+=.38*cos(n*9);v.y=.13;
+        const q=vs[4].copy(v);
+        q.y+=.61*grow;
+        const r=(.31+.15*sin(n*3))*grow;
+        const rot=this.quat.setFromEuler(this.rot.set(.27,n,.38*cos(n*9)));
+        this.put(this.rocks,n%2?c:0xe2fdff,q,r,1.13*grow,r,rot);
+        this.put(this.bloom,c,q,.52*grow,.87*grow,.52*grow);
+        if(n)this.line(vs[5],v,.084*grow,c);
+        vs[5].copy(v);
+      }
+    }
+    prism(a,b,p,charge,fade,side){
+      const vs=this.vectors,c=this.color;
+      const knot=vs[3].lerpVectors(a,b,.49);
+      knot.x=b.x+.79*side*cos(p*tau);knot.y=2.25+.43*sin(p*tau);
+      const r=fade*smooth(0,.36,p);
+      const spin=this.quat.setFromEuler(this.rot.set(0,this.time*4,side*.46));
+      this.put(this.rocks,c,knot,.39*r,.75*r,.39*r,spin);
+      this.ring(knot,.67*r,0xfffaff,.24,.25,side);
+      const w=(charge?.03+.034*p:.18+.03*cos(this.time*37))*r;
+      this.line(a,knot,w*2.8,c,true);
+      this.line(a,knot,w,0xf8ffff);
+      if(charge&&p<.5)return;
+      const end=vs[4].lerpVectors(knot,b,smooth(.5,1,p));
+      this.line(knot,end,w*3,c,true);
+      this.line(knot,end,w*1.5,c);
+      knot.y+=w*1.37;end.y+=w*1.37;
+      this.line(knot,end,w*.7,0xfffbff);
+      knot.y-=w*1.37;end.y-=w*1.37;
+      for(let n=0;n<3;n++){
+        const v=(this.time*2+n/3)%1;
+        const q=vs[5].lerpVectors(knot,end,v);
+        this.ring(q,w*(3+v),0xffe3fb,.36,side*.13);
+      }
+    }
+    eclipse(a,b,p,charge,fade){
+      const vs=this.vectors,c=this.color;
+      const r=fade*smooth(0,.53,p)*(.76+.25*p);
+      const q=vs[3].copy(b);
+      q.y+=.83+3.1*(1-smooth(.63,1,p));q.z-=2.53*(1-p);
+      if(charge)this.line(a,q,.062*r,c,true);
+      this.put(this.orbs,0x130f28,q,r*.77);
+      this.put(this.bloom,c,q,r*1.1);
+      this.ring(q,r*.82,c,-.43);
+      this.ring(q,r*.91,0xfff4c2,-.43);
+      this.ring(q,r*1.34,c,PI/2+.19,.09,this.time);
+      for(let h=0;h<8;h++){
+        const u=h*PI/4+this.time*3;
+        const v=vs[4].set(q.x+cos(u)*r,q.y+sin(u)*r*.89,q.z-sin(u)*r*.43);
+        const w=vs[5].lerpVectors(q,v,h%2?1.17:1.43);
+        this.line(v,w,r*.066,c);
+      }
+    }
+    special(k,p,charge){
+      const vs=this.vectors,c=this.color,t=this.time,all=this.lanes.length===3;
+      const fade=charge?1:1-smooth(.16,.56,t);
+      const power=charge?smooth(0,.33,p):fade;
+      for(let i=0;i<2;i++){
+        const a=vs[i],side=i?1:-1,r=power*(.42+.08*sin(t*25)+.18*p);
+        this.orb(a,r,c);
+        this.ring(a,r*1.38,c,.34,.19*side);
+        if(k===5||k===7){
+          for(let n=0;n<5;n++){
+            const angle=t*side*5+n*tau/5;
+            const q=vs[3].set(a.x+cos(angle)*r*1.7,a.y+sin(angle)*r*1.7,a.z);
+            this.put(this.rocks,n%2?c:0xfffaff,q,.15*power,.3*power,.15*power,
+              this.quat.setFromEuler(this.rot.set(.2,t,-angle)));
+          }
+        }
+      }
+      if(all)this.salvo(k,p,fade,!charge);
+      for(let j=0;j<this.lanes.length;j++){
+        const lane=this.lanes[j],side=lane===1?(this.beat%2?1:-1):lane-1;
+        const a=all?vs[13+lane]:vs[this.lanes.length===1?+(side>0):j];
+        const b=vs[2].set((lane-1)*3.7,.22,0);
+        if(k===3)this.slash(a,b,p,charge,fade,this.beat%2?1:-1);
+        if(k===4&&charge){
+          for(let i=0;i<2;i++){
+            const start=all||this.lanes.length>1?a:vs[i];
+            this.missile(start,b,p,i?1:-1);
+          }
+        }
+        if(k===5)this.freeze(a,b,p,fade);
+        if(k===6)this.prism(a,b,p,charge,fade,side);
+        if(k===7)this.eclipse(a,b,p,charge,fade);
+        if(charge)continue;
+        const expand=1-(1-sat(t/.42))**3;
+        this.ring(b,(.22+1.49*expand)*fade,c,PI/2);
+        if(k===4||k===5)this.orb(b,(.9+.45*expand)*fade,c);
+        for(let n=0;n<10;n++){
+          const theta=n*tau/10,r=.24+1.08*expand;
+          const y=Math.max(.12,.28+(n%3+3)*t-10*t*t);
+          const q=vs[3].set(b.x+cos(theta)*r,y,b.z+sin(theta)*r);
+          const w=vs[4].copy(q);
+          w.x+=cos(theta)*.38;w.y+=k===5?.7:.23;w.z+=sin(theta)*.38;
+          this.line(q,w,(k===4?.14:.077)*fade,n%2?c:0xffffef);
+        }
+      }
+    }
     draw(dt,g,boss){
       if(!g||!boss||g.state!=='boss'||this.g!==g){this.clear();return}
       const charge=this.phase==='charge';
-      if((charge&&!(g.boss.wind>0))||(!charge&&this.time>=.71)){this.clear();return}
+      if((charge&&!(g.boss.wind>0))||(!charge&&this.time>=(g.boss.kind>=3?.56:.71))){this.clear();return}
       const p=charge?sat(1-g.boss.wind/(g.boss.duration||1)):1;
       this.root.visible=true;
       for(const m of this.pool)m.count=0;
-      this.pose(boss,g.zone,charge,p,this.time);
-      if(charge)this.windup(g.zone,p);else this.strike(g.zone,this.time);
+      this.pose(boss,g.boss.kind,charge,p,this.time);
+      if(g.boss.kind>=3)this.special(g.boss.kind,p,charge);
+      else if(charge)this.windup(g.boss.kind,p);else this.strike(g.boss.kind,this.time);
       for(const m of this.pool){
         m.visible=m.count>0;
         if(m.visible){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
@@ -3506,10 +4026,8 @@ class SeaStage{
   this.setZone(0);
   this.gates={multi:gate('multi'),crew:gate('crew'),loss:gate('loss'),neutral:gate('neutral'),energy:gate('energy'),shield:gate('shield'),box:crate(),mine:mine(),gold:coin(),bot:Units.bot()};
   this.groups={};this.used={};this.teams=[];this.bosses=[];
-  for(let j=0;j<3;j++){
-    const obj=Units.boss(j);obj.visible=false;obj.userData.shadowObject=this.addShade(4);
-    this.bosses.push(obj);scene.add(obj);
-  }
+  this.setBoss({kind:0,variant:0});
+  this.portraits=new Map();
   this.alerts=[];
   for(let k=0;k<3;k++){
     const m=new T.MeshBasicMaterial({color:0xff1e38,transparent:true,opacity:.56,depthWrite:false});
@@ -3523,6 +4041,46 @@ class SeaStage{
   Object.assign(this.gates,{spark:particle,streak,ray,disc,flash:glow(0xffaa24,1),aura:glow(0x17caff,1)});
   this.heroFX=new HeroFX(T,scene);this.squad=new SquadFX(T,scene);this.bossFX=new BossFX(T,scene);
   this.setSkin(0);
+ }
+ setBoss({kind,variant,royal=false}){
+  const key=royal?24:kind+8*variant;
+  if(!this.bosses[key]){
+    const obj=Units.boss(kind,variant);
+    if(royal)regalia(obj);
+    obj.visible=false;obj.userData.shadowObject=this.addShade(4);
+    this.bosses[key]=obj;this.scene.add(obj);
+  }
+  this.activeBoss=this.bosses[key];
+ }
+ // 只在第一次查看該套裝甲時繪製，不另開 WebGL 畫布，也不改變戰鬥中的姿勢。
+ portrait(canvas,{kind,variant,royal=false}){
+  const key=royal?24:kind+8*variant;
+  const w=400,h=320,ctx=canvas.getContext('2d');
+  canvas.width=w;canvas.height=h;
+  if(!this.portraits.has(key)){
+    const stage=new T.Scene(),model=Units.boss(kind,variant);
+    if(royal)regalia(model);
+    model.rotation.set(.13,-.27,0);
+    const box=new T.Box3().setFromObject(model),size=box.getSize(v());
+    model.position.sub(box.getCenter(v()));
+    const a=.54*Math.max(size.y,size.x*h/w);
+    const cam=new T.OrthographicCamera(-a*w/h,a*w/h,a,-a,.1,60);
+    cam.position.z=25;
+    const keyLight=new T.DirectionalLight(0xffefdb,2.4),rim=new T.DirectionalLight(0x89efff,2.4);
+    keyLight.position.set(5,9,7);rim.position.set(-5,5,-6);
+    stage.add(new T.HemisphereLight(0xf1faff,0x9ca8c3,1.95),keyLight,rim,model);
+    const rt=this.portraitTarget??=new T.WebGLRenderTarget(w,h,{colorSpace:T.SRGBColorSpace});
+    const prev=this.r.getRenderTarget(),alpha=this.r.getClearAlpha(),pixels=new Uint8Array(w*h*4);
+    try{
+      this.r.setRenderTarget(rt);this.r.setClearAlpha(0);
+      this.r.render(stage,cam);
+      this.r.readRenderTargetPixels(rt,0,0,w,h,pixels);
+    }finally{this.r.setRenderTarget(prev);this.r.setClearAlpha(alpha)}
+    const picture=ctx.createImageData(w,h);
+    for(let y=0;y<h;y++)picture.data.set(pixels.subarray(y*w*4,(y+1)*w*4),(h-y-1)*w*4);
+    this.portraits.set(key,picture);
+  }
+  ctx.putImageData(this.portraits.get(key),0,0);
  }
  setZone(zone,book=0){
   if(!Number.isInteger(book)||book<0||book>8)book=0;
@@ -3539,8 +4097,6 @@ class SeaStage{
   this.sun.color.set(palette[6]);this.hemi.color.set(book>=3?palette[8]:[0xf1faff,0xffe9ef,0xa4c8ff][zone]);
   this.path.children[0].material.color.set(book>=3?palette[7]:[0xffffff,0xffd2a7,0x7d99d6][zone]);
   this.ship.visible=book<3;
-  if(book===8&&!this.royal)this.royal=regalia(this.bosses[0]);
-  if(this.royal)for(const part of this.royal)part.visible=book===8;
   this.scenery.clear();
   const key=book<3?zone:book;
   if(!this.banks[key]){
@@ -3686,7 +4242,7 @@ class SeaStage{
     if(!a[k])return this.hide(m);
     const [x,z]=a[k];this.actor(m,x,0,z,1.12,Math.atan2(x,10),.88,.44+.4*Math.cos(this.t*29+k),k*.242);
   });
-  const bot=this.bosses[this.zone];
+  const bot=this.activeBoss;
   this.actor(bot,0,0,port?-8.6:-9.7,port?1.24:1.22,.12,.3,.32);
   if(Math.floor(this.t*8)!==Math.floor((this.t-dt)*8)){
     this.shoot(1,8,Math.random()<.25?2:1,6,true,true);
@@ -3706,7 +4262,7 @@ class SeaStage{
   });
   const b=g.boss,rem=g.length-g.dist;
   if(rem<33&&g.state!=='won'){
-   this.actor(this.bosses[g.zone],0,0,-rem-12,g.state==='boss'?1.29:1.19,Math.atan2(X(g.x),12),.25,b.wind>0?.94:b.hit*8);
+   this.actor(this.activeBoss,0,0,-rem-12,g.state==='boss'?1.29:1.19,Math.atan2(X(g.x),12),.25,b.wind>0?.94:b.hit*8);
   }
   this.alerts.forEach((a,k)=>{
     a.visible=b.wind>0&&b.hot.includes(k);
@@ -3758,8 +4314,8 @@ class SeaStage{
   const home=!g;this.t+=dt;
   if(this.home!==home){this.fx=[];this.home=home}
   this.setSkin(this.skin,!!this.lite&&!home);
-  // 最終戰在接近頭目時緩緩加寬視野，王冠與隊伍都能留在畫面內。
-  this.camera(home,!home&&this.book===8?clamp(1-(g.length-g.dist)/20):0);
+  // 過最後一排後，橫向視角緩緩拉遠，讓神環和翼刃避開血條。
+  this.camera(home,home?0:1.12*clamp(1-(g.length-g.dist)/13));
   const dist=home?(Math.sin(this.t*.7)*.58+1):g.dist;
   this.ctx.clearRect(0,0,this.w,this.h);this.used={};
   this.path.position.z=dist%12;
@@ -3779,7 +4335,7 @@ class SeaStage{
   if(home)this.menu(dt);else this.play(g);
   this.squad.draw(dt,g,this.teams,this.lite);
   this.heroFX.draw(dt,g,this.lite);
-  this.bossFX.draw(dt,g,g?this.bosses[g.zone]:null);
+  this.bossFX.draw(dt,g,g?this.activeBoss:null);
   this.effects(dt);
   for(const k in this.groups)for(let i=this.used[k]||0;i<this.groups[k].length;i++)this.hide(this.groups[k][i]);
   this.r.render(this.scene,this.cam);
@@ -3932,7 +4488,7 @@ function icon(key,skin=0){
    $('mission').textContent='第 '+pad(s.selected+1)+' 關　'+C.maps[s.selected][0];
    $('medals').innerHTML=ic('star')+sum(s.stars)+' / '+C.maps.length*3;
    $('dot').hidden=s.claimed>=R.dailyKey();
-   stage.setSkin(s.skin);stage.setZone(C.maps[s.selected][2],Math.floor(s.selected/12));
+   stage.setBoss(R.bossProfile(s.selected));stage.setSkin(s.skin);stage.setZone(C.maps[s.selected][2],Math.floor(s.selected/12));
  }
  function show(title,body,wide=false,money=false,close=true){
    const el=$('panel');el.className=wide?'wide':'';
@@ -3941,6 +4497,7 @@ function icon(key,skin=0){
    dockButtons();$('home').inert=true;$('hud').inert=true;(el.querySelector('[data-action=resume]')||el.querySelector('button:enabled'))?.focus({preventScroll:true});
  }
  function hide(){
+   if(modal==='intel'){brief(briefingId,dayShown);return}
    if(modal==='delivery'){revealCargo(true);return}
    if(modal==='odds'||modal==='prizes'){roster(previewHero);return}
    modal='';$('overlay').hidden=true;$('home').inert=false;$('hud').inert=false;dockButtons();
@@ -3982,19 +4539,44 @@ function icon(key,skin=0){
      markZone(a.scrollHeight-a.clientHeight-a.scrollTop<2?end:Math.min(end,Math.floor(line/first.offsetHeight)));
    },{passive:true});
  }
+ let briefingId=0;
+ function bossIntel(kind,variant){
+   modal='intel';
+   const royal=variant===3;
+   const entry=royal?99:C.maps.findIndex((_,id)=>{
+     const b=R.bossProfile(id);
+     return b.kind===kind&&b.variant===variant;
+   });
+   const b=R.bossProfile(entry);
+   const cards=C.bossOrder[0].map((k,j)=>button('intel-'+k,'<small>'+pad(j+1)+'</small>'+C.bosses[k],'','aria-pressed="'+(k===kind)+'"')).join('');
+   const paint=C.paints[kind].slice();
+   if(!kind)paint.push('王城');
+   const paints=paint.map((label,i)=>button('paint-'+(kind*4+i),label,'','aria-pressed="'+(i===variant)+'"')).join('');
+   show('頭目圖鑑','<section class="intel"><div class="scan"><canvas id="portrait" aria-hidden="true"></canvas></div>'+
+     '<div><h2>'+b.name+'</h2><strong>'+C.skills[kind]+'</strong>　首見於第 '+pad(entry+1)+' 關'+
+     '<p>'+C.tactics[kind]+'</p><div class="paints">'+paints+'</div></div></section>'+
+     '<div class="indexGrid">'+cards+'</div>'+opts(button('close','返回任務','primary')));
+   stage.portrait($('portrait'),b);
+ }
  function brief(id,day=''){
+   briefingId=id;
    dayShown=day;modal=day?'daily':'brief';
    const [name,,zone,target]=C.maps[id],daily=!!day;
    const action=daily?'dailygo':'start';
-   let text='<div class="heroicon">'+icon(daily?'daily':'map')+'</div><h2>'+name+'</h2><p>'+C.regions[Math.floor(id/12)][zone]+'　／　'+R.bossName(id)+'</p>';
+   const b=R.create(id,s,day).boss;
+   let text='<h2>'+name+'</h2><p>'+C.regions[Math.floor(id/12)][zone]+'</p>'+
+     '<section class="dossier"><div class="scan"><canvas id="portrait" aria-hidden="true"></canvas></div>'+
+     '<div><strong>'+b.name+'</strong> <b>'+C.skills[b.kind]+'</b><p>'+C.tactics[b.kind]+'</p>'+
+     button('intel', '頭目圖鑑 '+ic('arrow'),'codexLink')+'</div></section>';
    if(daily)text+='<div class="earn">'+(s.claimed>=day?'今日首勝獎勵已領取':ic('coin')+' 今日首勝額外 +'+C.dailyBonus)+'</div><p>每日 00:00（臺灣時間）更新。固定由沐光上陣，使用初始裝備，慢速輔助暫停生效。可重複挑戰。</p>';
    else text+='<div class="bigstars">'+starbar(s.stars[id])+'</div><p>最高分 '+s.best[id]+(s.assist?'　｜　慢速輔助已開啟':'')+'</p>';
    text+='<div class="info">上陣英雄　'+Heroes.list[daily?0:s.hero].name+'　·　'+Heroes.list[daily?0:s.hero].skill+'</div><div class="info">星級目標<p>擊敗頭目　·　至少 '+target+' 人生還　·　無人陣亡</p></div>';
-   const limit=R.create(id,s,day).boss.limit;
+   const limit=b.limit;
    text+='<div class="info">頭目戰限時 '+limit+' 秒<p>'+(id<12?'擊破火力箱並穿過，提升射速與傷害。':'集中射擊減員最少的衛隊。頭目半血後會轟炸三路，保留脈衝來打斷。')+'</p></div>';
    if(!daily&&!s.stars[id])text+='<div class="earn">'+ic('coin')+' 首次通關 +'+R.firstBonus(id)+'</div>';
    if(daily)text+='<p>歷來最高挑戰分數　'+s.high+'</p>';
    show(daily?'每日挑戰':'第 '+pad(id+1)+' 關',text+opts(button(daily?'close':'map',daily?'返回':'戰役地圖'),button(action,daily?'開始挑戰':'開始作戰','primary')));
+   stage.portrait($('portrait'),b);
  }
  let previewHero=0,delivery=null,revealTimer;
  const H=Heroes;
@@ -4120,7 +4702,7 @@ function icon(key,skin=0){
  }
  function helpPage(){
    modal='help';
-   show('作戰手冊','<div class="info">移動與瞄準<p>自動奔跑射擊。點選道路、左右滑動，或按 ← →、A D 換道。按 1、2、3 可直接選擇路線。前排抵達時只結算地面箭頭對準的車道。</p></div><div class="info">英雄技能<p>開局擁有沐光，可在基地花金幣招募。重複英雄升一星，訓練晶片會給抽獎時的上陣英雄，集滿 3 枚升一星。每星縮短 3% 基礎冷卻，最高 5 星。每日挑戰不計星級。按 Q 或點左下頭像施放技能。冷卻完成後可再用。每日挑戰固定由沐光上陣。</p></div><div class="info">增援與補給<p>紅門每輪命中都會減少扣員數。打到 0 不扣人也不扣盾，再打就變成藍色增援門。藍門可以繼續累加，門值無上限。小隊最多 96 人，藍門溢出每 3 人換 1 金幣，未滿 3 人也算 1 枚。金門可乘 2 至 5 倍，並有 4.5 秒高速連射，可強化至 7.5 秒。紫色滿電門能充滿脈衝，滿電時改送 20 金幣。黃箱打到 0 再穿過，火力可升至 4 級。</p></div><div class="info">偏轉護盾<p>最多 3 層。單次受擊達 2 人以上時消耗一層，抵銷 35% 傷害，四捨五入且至少擋 1 人。傷害只有 1 人時不耗盾。從第 4 級科技起，每級多擋 4 個百分點，最高 63%。每次中彈都會減員，只有北辰的主動技能可完全抵擋。</p></div><div class="info">脈衝與預警<p>來不及打到 0 就換道，注意尖刺路障與殘存敵兵。集滿能量後按空白鍵或閃電，能同時攻擊三路，或中斷頭目砲擊。紅門、尖刺和敵軍標示的負數是當下原始傷害，單次最多扣 96 人。接近時下方會提示目前車道扣除護盾後的損失。尖刺無法射掉。第 13 關起，頭目前有三隊重裝衛隊，集中攻擊人數最少的一路。按 Esc 暫停。</p></div><div class="info">限時頭目戰<p>在頭目撤離前擊敗它。紅區亮起就換道，成功閃避可充能。第 13 關起，頭目半血後會發動一次全域轟炸。三路同時變紅時，立刻用脈衝打斷，或開啟北辰的絕對防線。</p></div>'+opts(button(view==='home'?'settings':'pause','返回')));
+   show('作戰手冊','<div class="info">移動與瞄準<p>自動奔跑射擊。點選道路、左右滑動，或按 ← →、A D 換道。按 1、2、3 可直接選擇路線。前排抵達時只結算地面箭頭對準的車道。</p></div><div class="info">英雄技能<p>開局擁有沐光，可在基地花金幣招募。重複英雄升一星，訓練晶片會給抽獎時的上陣英雄，集滿 3 枚升一星。每星縮短 3% 基礎冷卻，最高 5 星。每日挑戰不計星級。按 Q 或點左下頭像施放技能。冷卻完成後可再用。每日挑戰固定由沐光上陣。</p></div><div class="info">增援與補給<p>紅門每輪命中都會減少扣員數。打到 0 不扣人也不扣盾，再打就變成藍色增援門。藍門可以繼續累加，門值無上限。小隊最多 96 人，藍門溢出每 3 人換 1 金幣，未滿 3 人也算 1 枚。金門可乘 2 至 5 倍，並有 4.5 秒高速連射，可強化至 7.5 秒。紫色滿電門能充滿脈衝，滿電時改送 20 金幣。黃箱打到 0 再穿過，火力可升至 4 級。</p></div><div class="info">偏轉護盾<p>最多 3 層。單次受擊達 2 人以上時消耗一層，抵銷 35% 傷害，四捨五入且至少擋 1 人。傷害只有 1 人時不耗盾。從第 4 級科技起，每級多擋 4 個百分點，最高 63%。每次中彈都會減員，只有北辰的主動技能可完全抵擋。</p></div><div class="info">脈衝與預警<p>來不及打到 0 就換道，注意尖刺路障與殘存敵兵。集滿能量後按空白鍵或閃電，能同時攻擊三路，或中斷頭目砲擊。紅門、尖刺和敵軍標示的負數是當下原始傷害，單次最多扣 96 人。接近時下方會提示目前車道扣除護盾後的損失。尖刺無法射掉。第 13 關起，頭目前有三隊重裝衛隊，集中攻擊人數最少的一路。按 Esc 暫停。</p></div><div class="info">限時頭目戰<p>從戰役地圖點開已解鎖的島嶼，即可查看頭目圖鑑。紅區亮起時移到安全道，閃避可充能。連招會逐段標示落點，脈衝能打斷整套連招。請在撤離前擊敗頭目。第 13 關起，頭目半血後會發動一次全域轟炸。三路同時變紅時，立刻用脈衝打斷，或開啟北辰的絕對防線。</p></div>'+opts(button(view==='home'?'settings':'pause','返回')));
  }
  function records(){
    modal='stats';let rows='';
@@ -4135,7 +4717,7 @@ function icon(key,skin=0){
    if(day)s.dailyRuns++;else s.runs[game.id]++;
    game.reporting=s.analytics&&canReport;
    if(game.reporting)report('start',game);
-   save();stage.setZone(game.zone,game.book);stage.setSkin(s.skin);
+   save();stage.setBoss(game.boss);stage.setZone(game.zone,game.book);stage.setSkin(s.skin);
    view='run';dockButtons();drag=null;last=performance.now();stage.fx=[];stage.shock=0;
    const h=Heroes.list[game.hero];
    $('face').innerHTML=heroArt(game.hero);
@@ -4149,6 +4731,7 @@ function icon(key,skin=0){
    view='pause';modal='pause';drag=null;
    show('作戰暫停','<p>'+(game.day?'每日挑戰':'第 '+pad(game.id+1)+' 關')+'　／　'+game.name+'</p>'+stats([['隊員',game.crew],['火力',game.power],['金幣',game.coins]])+
      '<p>'+Heroes.list[game.hero].name+'　·　'+Heroes.list[game.hero].skill+'（Q）<br>'+Heroes.list[game.hero].desc+'</p>'+
+     '<div class="info">'+game.boss.name+'　·　'+C.skills[game.boss.kind]+'<p>'+C.tactics[game.boss.kind]+'</p></div>'+
      modeGroup()+opts(button('home','回基地'),button('retry','重試'),button('resume','繼續作戰','primary'))+opts(button('help','操作說明'),button('sound','音效'+(s.sound?'開啟':'關閉'))),false,false,false);
  }
  function resume(){
@@ -4198,8 +4781,8 @@ function icon(key,skin=0){
      if(e.what==='shield'&&e.value){call('護盾 +1　減傷 '+game.armor+'%',false,'protect');tone(355,1280,.28,.09);break}
      call(e.value?{crew:'增援 +'+e.value,shield:'護盾 +1',gold:'金幣 +'+e.value,box:'火力升級'}[e.what]:'補給已滿　金幣 +'+(e.what==='box'?18:12));
      tone(560,1250,.14,.065);break;
-    case 'warn':call(e.area?'全域轟炸！三路鎖定':(e.raging?'狂暴　':'')+C.skills[game.zone]+'　避開紅區',true);tone(740,330,.36,.067,'triangle');break;
-    case 'boss':call(game.book?'三路亮紅時用脈衝':R.bossName(game.id)+' 出現',true);tone(110,58,.51,.12,'triangle');break;
+    case 'warn':call(e.area?'全域轟炸！三路鎖定':(e.raging?'狂暴　':'')+C.skills[game.boss.kind]+(e.count>1?'　'+(e.beat+1)+' / '+e.count:'　避開紅區'),true);tone(740,330,.36,.067,'triangle');break;
+    case 'boss':call(game.boss.name+'　'+(game.boss.royal?'王城':C.paints[game.boss.kind][game.boss.variant])+'裝甲',true);tone(110,58,.51,.12,'triangle');break;
     case 'pulse':call(e.counter?'轟炸已中斷':'脈衝爆發',false,e.counter?'protect':'');tone(1620,73,.48,.13,'triangle');break;
     case 'blast':tone(105,24,.43,.165,'triangle');tone(160,42,.29,.053,'sawtooth',.065);break;
     case 'break':tone(150,62,.13,.063,'triangle');break;
@@ -4222,7 +4805,7 @@ function icon(key,skin=0){
      $('deadline').classList.toggle('urgent',remain<=5);
    }
    $('hud').classList.toggle('salvo',area);
-   say('roadname',b?R.bossName(g.id):(g.day?'每日挑戰':pad(g.id+1))+'　'+g.name);
+   say('roadname',b?g.boss.name:(g.day?'每日挑戰':pad(g.id+1))+'　'+g.name);
    say('loot',g.coins);say('count',g.crew);say('power',g.power);say('shields',g.shield);
    $('surge').hidden=g.frenzy<=0;$('barrier').hidden=!g.shield&&g.guard<=0;
    if(g.frenzy>0)say('surge','連射 '+g.frenzy.toFixed(1)+' 秒');
@@ -4239,9 +4822,12 @@ function icon(key,skin=0){
    let hint=ready?'點閃電或按空白鍵釋放脈衝':'滑動、點車道或按 ← →';
    if(b){
      if(area)hint=(R.covered(g,wind)?'防線生效 ':ready?'脈衝打斷！':'全域轟炸！')+timer;
-     else if(wind)hint='砲擊倒數 '+timer;
+     else if(wind){
+       const safe=['左','中','右'].filter((_,i)=>!g.boss.hot.includes(i));
+       hint='安全道 '+safe.join('、')+'　'+timer;
+     }
      else if(g.book&&!g.boss.salvo)hint='留住脈衝，三路亮紅再出手';
-     else hint=g.zone===2?'閃避雙砲可加速充能':g.zone===1?'小心連續砲擊':'閃避砲擊，持續開火';
+     else hint=['閃避重拳，持續開火','小心連續砲擊','閃避雷暴可加速充能','刀刃通過再往回走','留意飛彈重新瞄準','先躲中間，再往兩側','左右交替，避開中間','同道躲兩擊，再換道'][g.boss.kind];
    }else if(g.rows[g.next]?.cells[0]?.elite)hint='集中火力，瞄準最弱衛隊';
    else if(g.id>=36&&g.t<4)hint='紫門充滿脈衝，滿電換金幣';
    else if(g.id===0&&g.t<20)hint=help[Math.floor(g.t/4)];
@@ -4277,6 +4863,13 @@ function icon(key,skin=0){
     }
     case 'level':
       if(i<=R.unlocked(s)){s.selected=i;save();paintHome();brief(i)}break;
+    case 'intel':{
+      const b=R.bossProfile(briefingId);
+      if(num===undefined)bossIntel(b.kind,b.royal?3:b.variant);
+      else bossIntel(i,0);
+      break;
+    }
+    case 'paint':bossIntel(Math.floor(i/4),i%4);break;
     case 'daily':{const day=R.dailyKey();brief(R.dailyMap(day).index,day);break}
     case 'zone':scrollZone(i);break;
     case 'book':map(i);break;
