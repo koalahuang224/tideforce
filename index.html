@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071c38">
-<title>潮汐突擊 ｜ TIDEFORCE</title>
+<title>潮汐突擊 ｜ TIDEFORCE · 百關戰役</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:white;font-weight:800;--ink:#081c38;--blue:#12325e;--sky:#5ee4ff;--yellow:#ffda38;--u:min(1.2cqw,2cqh);--gap:clamp(12px,3.1cqw,50px)}
@@ -347,6 +347,47 @@ nav button{font-size:1.01em}
  .controls{width:38%;font-size:clamp(12px,2.5cqw,18px)}
  #guide{position:static;transform:none;font-size:clamp(10px,1.45cqw,15px);min-width:0}
  #cast,#pulse{font-size:clamp(10px,1.8cqw,16px)}
+}
+.volume{display:inline-flex;align-items:center;position:relative;white-space:nowrap;letter-spacing:.025em;cursor:pointer}
+.volume i{width:.8em;height:.8em;margin-left:.4em;color:#91e5ff}
+.volume select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit}
+.volume:focus-within{outline:2px solid #95e6ff;outline-offset:4px;border-radius:.25em}
+#panel.workshop{padding:1em 1.25em 1.2em;width:min(790px,95vw)}
+#panel.workshop header{margin-bottom:.6em}
+.labHead,.research section>div,.research footer{display:flex;align-items:center;justify-content:space-between}
+.labHead{background:linear-gradient(90deg,#15477b,#103764);border:1px solid #4277a0;padding:.52em .88em;border-radius:.7em;color:#fff3a2;gap:9px}
+.labHead span{font-size:.84em;font-weight:600;color:#cbe7ff}
+.research{display:grid;grid-template-columns:1fr 1fr;gap:.72em;margin-top:.75em;text-align:left}
+.research section{border:1px solid #4072a4;border-radius:.9em;background:linear-gradient(125deg,#184c7f,#0d2a53);box-shadow:inset 0 2px #bbe5ff11,0 3px #051835;padding:.68em .85em}
+.research section>div{gap:.5em}
+.research section>div>i{width:1.75em;height:1.75em;filter:drop-shadow(0 2px 1px #031330);color:#ffdd61}
+.research section b{flex:1;font-size:1.08em;letter-spacing:.05em}
+.research strong{font:900 1em Arial;color:#91f1ff}
+.research .meter{gap:4px;margin:.46em 0 .33em}
+.research u{height:.44em;background:#071e3a;border-radius:.14em;flex:1;transform:skew(-15deg)}
+.research u.available{background:#3e6794}
+.research u.filled{background:linear-gradient(#85fff3,#00ccce);box-shadow:0 0 5px #4ff9ff66}
+.research small{font-size:.91em;color:#d7ecff}
+.research footer{gap:.32em;margin-top:.42em;min-height:2.9em;border-top:1px solid #ffffff17;padding-top:.5em}
+.research footer span{font-size:.79em;color:#9dd8ff;line-height:1.38}
+.research .option{padding:.45em .65em;font-size:.95em;min-height:2.6em}
+.research .afford{background:linear-gradient(#fff791,#ffbd18);color:#152d50;box-shadow:0 3px #b35b12;border-color:#ffffae}
+@media(max-width:610px){
+ #panel.workshop{padding:.9em}
+ .research{grid-template-columns:1fr}
+ .research section{padding:.64em .9em}
+ .research .option{min-height:2.95em;min-width:6.6em}
+ .labHead{padding:.55em .65em;font-size:.95em}
+ .labHead span{font-size:.84em}
+ #panel.mapView header{gap:4px}
+}
+@media(max-width:355px){.books{gap:.32em;font-size:.93em}.books small{margin-left:.26em}.volume i{margin-left:.18em}}
+
+#atlas .stop.selected .label b{color:#593711}
+#panel.workshop header{position:sticky;z-index:3;top:-1em;background:#103159;margin:-1em -.6em .65em;padding:1em .6em .54em;border-bottom:1px solid #ffffff19}
+@media(max-width:610px){
+ #panel.workshop header{top:-.9em;margin-top:-.9em;padding-top:.86em}
+ #panel.workshop header .credit{font-size:.84em;min-width:0}
 }
 
 
@@ -950,8 +991,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 /* 關卡編排與活動設定。每個字母代表一排，規則見營運手冊。 */
 window.Campaign = {
   season:'潮線行動', dailyBonus:180, zones:['蔚藍群島','暮光海峽','極光群礁'],
-  volumes:['潮線行動','烈潮遠征','極夜決戰'],
-  regions:[['蔚藍群島','暮光海峽','極光群礁'],['珊瑚浮港','熔岩斷層','水晶冰灣'],['雲帆空港','雷鳴礁塔','永夜星城']],
+  volumes:['潮線行動','烈潮遠征','極夜決戰','荒沙遺跡','翡翠深海','鋼鐵艦隊','雷暴天穹','星環遠征','終焉王城'],
+  regions:[['蔚藍群島','暮光海峽','極光群礁'],['珊瑚浮港','熔岩斷層','水晶冰灣'],['雲帆空港','雷鳴礁塔','永夜星城'],
+    ['金砂古道','赤岩神殿','星盤秘城'],['翠浪濕地','海藻迷宮','深淵之眼'],['鐵甲船廠','浮海工城','旗艦堡壘'],['雲梯高地','雷霆峽谷','風眼天宮'],['月影基地','碎星軌道','星環樞紐'],['終焉王城']],
   skills:['裂地重拳','熔火連射','雙極雷暴'],
   bosses:['鋼鉗守衛','燼火重砲','深淵王座'],
   maps:[
@@ -990,10 +1032,85 @@ window.Campaign = {
     ['星河長堤','AXTZWPKDYJMVHNREB',2,56],
     ['隕石雨帶','GXZPJTKWVNDERMHYPA',2,58],
     ['黑潮要塞','BXRTKZMPYNDVJWHZPET',2,60],
-    ['破曉之戰','GXZTPJRMKENVHPYDTZAWK',2,64]
+    ['破曉之戰','GXZTPJRMKENVHPYDTZAWK',2,64],
+
+    // 37–48 荒沙遺跡，先熟悉電能補給，再對付菁英守衛與使用爆發門。
+    ['沙洲登陸','GXCDEHARYKMVTPWJ',0,64],
+    ['駝鈴隘口','BXJPRCYKANTEVDHW',0,64],
+    ['風蝕石橋','AXDZMGHYPTVCNKRBJ',0,65],
+    ['流砂營地','RXECZPTDKWYJNHVCMA',0,65],
+    ['雙獅石門','GWHXCYFDNPTAVKZJR',1,66],
+    ['紅崖棧道','BAXFJMGVPCKTHYENW',1,66],
+    ['聖火祭壇','RYPDWFTNCZKXMEVJHA',1,67],
+    ['烈日神官','AGXHTCFKZVJNMYPDFRW',1,67],
+    ['月輪石刻','GXCPKMYDJRFPLVZNH',2,68],
+    ['沙海倒影','RXWNVZTECFJYMDKPLA',2,68],
+    ['日晷機關','BMYCZFJPXKTWLDNVRHE',2,69],
+    ['古王甦醒','GAXFPTCKJYNDZLHWVFKR',2,69],
+
+    // 49–60 翡翠深海，交錯補給與礁石陣，後段短程連續交戰。
+    ['綠潮河口','RHYBMXCETVJKGFLPW',0,69],
+    ['紅樹水巷','AXJHGPLNZCRYDTVMFE',0,70],
+    ['螢火淺灣','GBVLNJPYHKACZDXFRW',0,70],
+    ['藤蔓封港','RXPZFCTKNYWMHLGVJPD',0,71],
+    ['纏藤迴廊','GXHPJCZEVTDPYFLMR',1,71],
+    ['螺旋藻林','BWYMFNTXKLCZJRPVHA',1,72],
+    ['水母長街','RYDVCPJMFZKXANFWTLH',1,72],
+    ['巨藻迷城','GRXTWFLPNZCJYHMKVDPF',1,73],
+    ['琉璃潛道','AXTFYECZKDVNHLWPMJ',2,73],
+    ['幽光裂谷','GMXWNFVCJPKYDZTELAR',2,74],
+    ['潮汐漩渦','BXCYKPJLMHTPRZVFKNW',2,74],
+    ['海溝巨瞳','RVJWCKFZNXYTPFMLKDGHE',2,74],
+
+    // 61–72 鋼鐵艦隊，火力箱與重裝敵兵交替出現。
+    ['龍骨吊橋','BRXDCZKMYFGLVJTPW',0,75],
+    ['鋼索滑道','AXBWPLTFYJZNCDVKRH',0,75],
+    ['鑄砲車間','RWYDJMXCFKZPBNLVFTA',0,76],
+    ['戰艦下水','GXZVTFDKLRWCNKYMPFJH',0,76],
+    ['蒸汽閘口','GYRCNKDVLZHXFTBPMW',1,77],
+    ['齒輪水閘','RXPZFJDTYKWVCLNFHME',1,77],
+    ['鍋爐過載','BWXCZFKLTDYPNJGVCZMA',1,78],
+    ['熔爐核心','ARVFMNCPKXZDHYTFWLKJB',1,78],
+    ['機庫突襲','GXBTJVKWCPNZLYDMFR',2,79],
+    ['舷側交火','RYCHFZKTDLXPMVWJKNF',2,79],
+    ['艦橋奪旗','BRXDVNFKCPZJTLYKWFMP',2,80],
+    ['無畏艦長','GXLZFKWPDYCNTJVMZRKFHA',2,80],
+
+    // 73–84 雷暴天穹，連續危險路段前提供護盾或脈衝充能。
+    ['蒼穹升梯','GAXPWCJPYHFTVNLKDMR',0,81],
+    ['懸空吊索','BYJTMXNHFCZKVLAPDWE',0,81],
+    ['孤峰哨樓','RXCVNDPFZLKYWHRJTKMA',0,82],
+    ['雲頂關隘','ARYKXPFJCNZLDTWVHFMKP',0,82],
+    ['閃電迴路','GXRHYCFPTKNVLJCDZMW',1,82],
+    ['電弧天塹','RLBXPJTZVKCMFYWHPNDK',1,83],
+    ['霹靂長空','AXZCTKFDMVPJNWYHLFZRK',1,83],
+    ['轟雷裂雲','GBYFNZLCWKXTPDVKJCFMHP',1,84],
+    ['風牆缺口','RXPHMVCTFYDKJZLNWPBA',2,84],
+    ['天宮長階','GXKZWCYPLNFTJMDVFCHRK',2,85],
+    ['雲海九重','AVXHPTJLRFCKNZDPWYJFMK',2,85],
+    ['暴風之主','RGCZKXYTFJPWDVNCFHLZKMJ',2,86],
+
+    // 85–96 星環遠征，密集交鋒間穿插補給，留意倍率門的先後次序。
+    ['弦月前線','BXRMZCLJTVKHPYDFWEN',0,86],
+    ['靜海登月','RYFLKNXPTWJGCVZHDMFA',0,87],
+    ['環山砲臺','GXAFTVKZCLPNDMYKHRWJF',0,87],
+    ['月蝕封城','BRCXYKJPWZNLFTVDPHCKMJ',0,87],
+    ['星塵渡口','AXGZKTFPCDWYJVMLNHRK',1,88],
+    ['隕鐵列陣','RVNCLKFPDXZJTKWYMHCFP',1,88],
+    ['彗尾追擊','GYXTPFCZLWVJNHKDMFZAKP',1,88],
+    ['碎星重圍','GRYJCFZKVPXNDLTKFWHCJPM',1,89],
+    ['銀河引橋','BXKLDYVRPZCFNTKHMJWFZ',2,89],
+    ['光環逆轉','RLCXPDMKZJFYWHVNTCFKJP',2,89],
+    ['星核震盪','GVPXWFTCJKNZDLYMHFKRZPT',2,89],
+    ['天軌崩解','ARXJZFLCNVDKPWYJHFTZCMKP',2,89],
+
+    // 97–100 終焉王城，最後一冊僅有一個戰區。
+    ['王都降臨','RXFTZWVNKCJPLYDFHKZMA',0,90],
+    ['禁衛圍城','BYCJXTKFPLZVWHKDNFRCZP',0,90],
+    ['王座前夜','GAXYZPNFKCTWDVJMLFZPKCH',0,90],
+    ['終焉決戰','RXFZKCPYJTNVFMDKLPZCHWFK',0,90]
   ]
 };
-
 
 </script>
 <script>
@@ -1477,6 +1594,23 @@ const cap=(n,a,b)=>Math.min(b,Math.max(a,n));
 const whole=(x,max=9999999)=>Number.isSafeInteger(x)?cap(x,0,max):0;
 const dailyKey=(now=Date.now())=>new Date(now+28800000).toISOString().slice(0,10);
 const L=cfg.maps.length, MAX_CREW=96;
+// 六條研發路線共用戰役進度，達到門檻後即可用金幣升級。
+const costs=[95,210,380,435,510,585,650,720,790,870];
+const maxTech=costs.length;
+const tierLimit=stars=>Math.min(maxTech,3+Math.floor(stars.filter(Boolean).length/12));
+const baseTech=()=>Array(6).fill(0);
+const cooldown=(hero,level)=>Math.round(scope.Heroes.list[hero].cd*(100-3*level))/100;
+const firstBonus=id=>60+25*Math.max(0,Math.floor(id/12)-2)+(id===L-1?500:id>=36&&(id+1)%12===0?180:0);
+const bossName=id=>{
+  const z=cfg.maps[id][2],book=Math.floor(id/12);
+  if(book<3)return cfg.bosses[z];
+  if(book===8)return ['王城禁衛','王座先鋒','黑曜君主','終焉之王'][id-96];
+  return [
+    ['石甲巨鉗','流沙重砲','遺跡守望者'],['海溝獵手','漩渦砲艦','碧海之眼'],
+    ['鐵拳艦長','艦隊巨砲','鋼鐵主宰'],['疾風戰將','雷雲轟擊者','風暴之心'],
+    ['星塵巨像','軌道砲塔','星環核心']
+  ][book-3][z];
+};
 function formation(g){
   // 主體寬度 2.46，護盾外沿也留在門柱內側（±1.43）。人多時增加縱列。
   const count=cap(Number.isFinite(g?.crew)?Math.trunc(g.crew):0,0,MAX_CREW);
@@ -1495,19 +1629,19 @@ const clean=(src={})=>{
   const stars=arr(s.stars,L,3);
   for(let i=1;i<L;i++)if(!stars[i-1])stars[i]=0;
   const skins=arr(s.skins,4,1); skins[0]=1;
-  return {...scope.Heroes.restore(s),gold:whole(s.gold),stars, skins,skin:Number.isInteger(s.skin)&&skins[s.skin]?s.skin:0,tech:arr(s.tech,3,3),
+  return {...scope.Heroes.restore(s),gold:whole(s.gold),stars, skins,skin:Number.isInteger(s.skin)&&skins[s.skin]?s.skin:0,tech:arr(s.tech,6,tierLimit(stars)),
     runs:arr(s.runs,L),wins:arr(s.wins,L),best:arr(s.best,L),sound:s.sound!==false,
     layout:['auto','phone','desktop'].includes(s.layout)?s.layout:'auto',
     lite:s.lite===true,assist:s.assist===true,claimed:typeof s.claimed==='string'&&/^\d{4}-\d\d-\d\d$/.test(s.claimed)?s.claimed:'',
     analytics:s.analytics===true,dailyRuns:whole(s.dailyRuns), dailyWins:whole(s.dailyWins),high:whole(s.high),
-    selected:Array.isArray(s.stars)&&s.stars.length===12&&stars[11]&&s.selected===11?12:whole(s.selected,L-1)};
+    selected:Array.isArray(s.stars)&&[12,36].includes(s.stars.length)&&stars[s.stars.length-1]&&s.selected===s.stars.length-1?s.stars.length:whole(s.selected,L-1)};
 };
 const unlocked=s=>s.stars.indexOf(0)<0?L-1:s.stars.indexOf(0);
-const price=n=>[95,210,380][n]??Infinity;
+const price=n=>Number.isInteger(n)&&n>=0&&n<maxTech?costs[n]:Infinity;
 const shops=[0,240,480,750];
 function buy(s,kind,i){
   if(!Number.isInteger(i)||i<0)return false;
-  if(kind==='tech'&&i<3&&s.gold>=price(s.tech[i])){
+  if(kind==='tech'&&i<6&&s.tech[i]<tierLimit(s.stars)&&s.gold>=price(s.tech[i])){
     s.gold-=price(s.tech[i]);s.tech[i]++;return true;
   }
   if(kind==='skin'&&i<4&&(s.skins[i]||s.gold>=shops[i])){
@@ -1524,9 +1658,10 @@ function dailyMap(day){
 function create(index,save,day=''){
   const daily=day?dailyMap(day):null;
   const id=daily?daily.index:cap(whole(index),0,L-1);
-  const [name,route,zone,par]=cfg.maps[id],tech=day?[0,0,0]:save.tech;
-  const book=Math.floor(id/12),n=id<12?(day?Math.max(id,5):id):10+(id-12)*.29;
+  const [name,route,zone,par]=cfg.maps[id],tech=day?baseTech():save.tech;
+  const book=Math.floor(id/12),n=id<12?(day?Math.max(id,5):id):10+(Math.min(id,35)-12)*.29+Math.max(0,id-35)*.11;
   const tier=book===0?0:Math.floor(id/4)-2;
+  const hero=day?0:save.hero;
   const hasAssist=!day&&save.assist;
   const speed=(5.45+n*.141)*(hasAssist?.8:1);
   const gap=(id<2?18.8:17.6);
@@ -1542,7 +1677,10 @@ function create(index,save,day=''){
   for(let i=0;i<route.length;i++){
     const ch=route[i];
     const cells={
-      R:()=>[plus(9),box(14),shield()], T:()=>[bot(5),minus(7+tier),gold(26)],
+      C:()=>[item('energy',1),minus(10+Math.min(4,book-3)),box(18)],
+      F:()=>[hazard(12+tier),bot(6),shield()],
+      L:()=>[times(5),plus(16),gold(40)],
+      R:()=>[plus(9),box(14),shield()], T:()=>[bot(5),minus(Math.min(14,7+tier)),gold(26)],
       P:()=>[hazard(8+tier),gold(32),hazard(8+tier)],
       Z:()=>[bot(5),hazard(14),box(18)], V:()=>[shield(),times(4),plus(12)],
       X:()=>[times(2),shield(),plus(4)], Y:()=>[box(8),times(3),shield()],
@@ -1560,10 +1698,12 @@ function create(index,save,day=''){
     lanes.forEach((c,k)=>{if(c)c.lane=k});
     rows.push({d:17.5+gap*i,cells:lanes});
   }
-  const hp=Math.round(300+n*26+zone*17+book*150+tier*38);
-  return {id,n,book,hero:day?0:save.hero,cool:0,stasis:0,rush:0,recharge:0,day,zone,par,name,slow:hasAssist,rows,speed,length:rows.at(-1).d+13,dist:0,
-    state:'road',lane:1,x:1,t:0,crew:5+tech[0],shield:tech[2],power:1,tech:tech[1],
-    guard:0,blocks:0,saved:0,frenzy:0,peak:5+tech[0],kills:0,coins:0,loss:0,energy:hasAssist?100:40,pulses:0,cd:0,events:[],next:0,
+  const hp=id<36?Math.round(300+n*26+zone*17+book*150+tier*38):
+    1350+20*(id-36)+zone*20+(id%12===11?100:0)+(id===99?390:0);
+  return {id,n,book,hero,cool:0,coolMax:cooldown(hero,tech[4]),guardTime:3+Math.max(0,tech[2]-3)*.25,
+    pulsePower:32+12*tech[3],boostTime:4.5+.3*tech[5],stasis:0,rush:0,recharge:0,day,zone,par,name,slow:hasAssist,rows,speed,length:rows.at(-1).d+13,dist:0,
+    state:'road',lane:1,x:1,t:0,crew:5+tech[0],shield:Math.min(3,tech[2]),power:1,tech:tech[1],
+    guard:0,blocks:0,saved:0,frenzy:0,peak:5+tech[0],kills:0,coins:0,loss:0,energy:hasAssist?100:40+tech[3]*5,pulses:0,cd:0,events:[],next:0,
     boss:{hp,max:hp,t:0,until:.88,step:0,hot:[],wind:0,hit:0},reason:''};
 }
 function move(g,lane){if(Number.isFinite(lane)&&(g.state==='road'||g.state==='boss'))g.lane=cap(Math.round(lane),0,2)}
@@ -1572,7 +1712,7 @@ function damage(g,n,reason){
   if(g.guard>0||g.shield>0){
     const block=Math.min(n,g.crew),consume=g.guard<=0;
     g.blocks++;g.saved+=block;
-    if(consume){g.shield--;g.guard=3;g.energy=cap(g.energy+40,0,100)}
+    if(consume){g.shield--;g.guard=g.guardTime;g.energy=cap(g.energy+40,0,100)}
     emit(g,'shielded',{value:block,consume,reason});return;
   }
   const loss=Math.min(n,g.crew);g.crew-=loss;g.loss+=loss;
@@ -1584,7 +1724,7 @@ function grant(g,c){
   switch(c.type){
     case 'multi':{
       const before=g.crew;g.crew=Math.min(MAX_CREW,g.crew*c.v);
-      g.frenzy=Math.max(g.frenzy,4.5);g.peak=Math.max(g.peak,g.crew);
+      g.frenzy=Math.max(g.frenzy,g.boostTime);g.peak=Math.max(g.peak,g.crew);
       emit(g,'gain',{what:'multi',before,value:c.v,after:g.crew});return;
     }
     case 'crew':val=Math.min(MAX_CREW-g.crew,c.v);g.crew+=val;g.coins+=Math.ceil((c.v-val)/3);break;
@@ -1593,6 +1733,7 @@ function grant(g,c){
     case 'mine':damage(g,c.v,'電弧路障');return;
     case 'bot':damage(g,Math.max(1,Math.ceil(c.v*c.hp/c.max)),'敵方機兵');return;
     case 'shield':if(g.shield>=3){val=0;g.coins+=12}else g.shield++;break;
+    case 'energy':if(g.energy>=100){val=0;g.coins+=20}else g.energy=100;break;
     case 'gold':g.coins+=c.v;break;
     case 'box':if(c.hp>0){emit(g,'miss');return}
       if(g.power<4)g.power++;else{val=0;g.coins+=18}break;
@@ -1629,7 +1770,7 @@ function pulse(g){
   if(g.energy<100||!['road','boss'].includes(g.state))return false;
   if(g.state==='road'&&!g.rows.slice(g.next,g.next+2).some(r=>r.d-g.dist<=22&&r.cells.some(targetable)))return false;
   g.energy=0;g.pulses++;emit(g,'pulse');
-  if(g.state==='boss'){if(g.boss.wind>0){g.boss.hot=[];g.boss.wind=0;g.boss.until=1.7}bossHit(g,32)}
+  if(g.state==='boss'){if(g.boss.wind>0){g.boss.hot=[];g.boss.wind=0;g.boss.until=1.7}bossHit(g,g.pulsePower)}
   else for(let j=g.next;j<g.rows.length;j++){
     const r=g.rows[j],d=r.d-g.dist;if(d>22)break;
     for(const c of r.cells)if(c)shot(g,c,d,30);
@@ -1658,9 +1799,9 @@ function skill(g){
     }else{bossHit(g,175);detail='傷害 175'}
   }else if(id===2){g.stasis=6;detail='緩速 6 秒'}
   else if(id===3){g.guard=5;g.shield=Math.min(3,g.shield+1);detail='無敵 5 秒'}
-  else if(id===4){g.rush=g.frenzy=6;detail='強化 6 秒'}
+  else if(id===4){g.rush=6;g.frenzy=Math.max(g.frenzy,6);detail='強化 6 秒'}
   else if(id===5){g.energy=100;g.recharge=6;detail='脈衝就緒'}
-  g.cool=h.cd;emit(g,'skill',{hero:id,detail});return true;
+  g.cool=g.coolMax;emit(g,'skill',{hero:id,detail});return true;
 }
 function tick(g,dt){
   if(!Number.isFinite(dt)||dt<=0||!['road','boss'].includes(g.state))return;
@@ -1692,15 +1833,21 @@ function tick(g,dt){
         emit(g,'blast',{lanes:b.hot});
         if(b.hot.includes(current(g)))damage(g,3+g.zone+2*g.book+Math.floor(g.crew*.12),'頭目砲擊');
         else {emit(g,'dodge');g.energy=Math.min(100,g.energy+(g.zone===2?16:6))}
-        b.hot=[];b.until=(g.slow?1.6:1.08)-.02*g.n-(g.zone===1&&b.step%2?.36:0);
+        b.hot=[];
+        const combo=g.zone===1&&b.step%2;
+        b.until=Math.max(g.slow?.9:.44,(g.slow?1.6:1.08)-.02*g.n-(combo?.36:0));
         if(g.state==='lost')return;
       }
     }else if((b.until-=worldDt)<=0){
       const lane=current(g);
       b.hot=[lane];
-      if(g.zone===2||(g.book===2&&b.step%3!==1)||(g.book===1&&b.step%3===2))b.hot.push((lane+1+((b.step+g.id)%2))%3);
+      const raging=g.id>=36&&b.hp<=b.max*.5;
+      const dual=g.book>=3&&(raging||g.book===8||b.step%3!==1);
+      if(dual||g.zone===2||(g.book===2&&b.step%3!==1)||(g.book===1&&b.step%3===2))b.hot.push((lane+1+((b.step+g.id)%2))%3);
       else if(g.zone===1&&b.step%2===0)b.hot.push((lane+1+(Math.floor(b.step/2)%2))%3);
-      b.step++;b.wind=b.duration=(1.48-g.n*.043)*(g.slow?1.3:1);emit(g,'warn');
+      b.step++;
+      const warning=g.id<36?1.48-g.n*.043:1.04-(g.id-36)*.0025-(raging?.12:0);
+      b.wind=b.duration=Math.max(.75,warning)*(g.slow?1.3:1);emit(g,'warn',{raging});
     }
   }
   if((g.cd-=dt)>0)return;
@@ -1728,7 +1875,7 @@ function finish(g,save){
       if((s.claimed||'')<g.day){bonus=cfg.dailyBonus;s.claimed=g.day}
     }
   }else if(win){
-    if(!s.stars[i])bonus=60;
+    if(!s.stars[i])bonus=firstBonus(i);
     s.stars[i]=Math.max(s.stars[i],stars);
     s.wins[i]++;s.best[i]=Math.max(s.best[i],score);
     s.selected=Math.min(i+1,unlocked(s));
@@ -1737,9 +1884,8 @@ function finish(g,save){
   s.gold=whole(s.gold+pay);
   return {pay,bonus,score,stars,win};
 }
-scope.Rules={formation,skill,MAX_CREW,clean,create,move,tick,pulse,finish,current,dailyKey,dailyMap,unlocked,shops,price,buy};
+scope.Rules={tierLimit,maxTech,cooldown,firstBonus,bossName,formation,skill,MAX_CREW,clean,create,move,tick,pulse,finish,current,dailyKey,dailyMap,unlocked,shops,price,buy};
 })(window);
-
 
 </script>
 <script>
@@ -1776,7 +1922,151 @@ scope.Rules={formation,skill,MAX_CREW,clean,create,move,tick,pulse,finish,curren
  const zeppelin='<path fill="#213d63" d="M-35-9H31L18 10H-23Z"/><path fill="#ffb832" d="M-19-6H20L16 3H-14Z"/><path stroke="#2e5376" stroke-width="3" d="M-25-8L-42-46M24-8L44-46"/><path fill="#ff8640" stroke="#5c3859" stroke-width="3" d="M-40-37L-78-65-70-37-76-8Z"/><ellipse rx="66" ry="29" cy="-40" fill="#ffe8a1" stroke="#2b5980" stroke-width="3"/><path d="M-59-29Q0 7 61-30Q4-15-59-29" fill="#d7893f"/><path d="M-44-60Q-24-42-43-20M28-64Q48-40 27-15" fill="none" stroke="#eb6239" stroke-width="8"/><path d="M-4-63L-20-39-1-44-10-21 15-49-3-44 6-63Z" fill="#0076bd"/><path d="M-25-55Q0-66 23-56" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>';
  const coil='<ellipse rx="27" ry="6" fill="#25284f"/><path fill="#293d76" stroke="#6adbea" stroke-width="2" d="M-23 0L-14-13-4-67H4L14-13 23 0 0 5Z"/>'+[18,33,48].map(n=>'<ellipse rx="'+(22-n*.19)+'" ry="5" cy="-'+n+'" stroke="#82fcff" stroke-width="4" fill="#4066a2"/>').join('')+'<circle r="19" cy="-72" fill="#1be4f7" stroke="#3b3279" stroke-width="4"/><circle r="11" cy="-72" fill="#fff"/><path d="M-1-72L-26-94-27-82-48-102M9-69L37-84 33-70 51-77" stroke="#c5fff3" fill="none" stroke-width="4"/>';
  const starCity='<ellipse rx="55" ry="8" fill="#472e84"/>'+[[-34,39],[28,54],[0,81],[-18,52],[14,34]].map(([x,h])=>'<g transform="translate('+x+' 0)"><path fill="#273b86" stroke="#aba5ff" stroke-width="2" d="M-10 0V-'+h+'l10-11 10 11V0Z"/><path d="M-5-3V-'+(h-4)+'M3-12V-'+h+'" stroke="#79f7ff" stroke-width="3" stroke-dasharray="5 3"/><circle r="3.8" cy="-'+(h+11)+'" fill="#ffbe58"/></g>').join('')+'<path d="M-47-60Q16-101 53-70Q49-54-4-54" stroke="#ffd35f" stroke-width="3.5" fill="none"/>';
+ // 第四冊起的戰區，在同一海岸座標上按地形配置三種不同地標。
+ const archipelagos=[
+   [['#8a3b36','#bc6140','#ffe25c','#c77a33','#ffcb57','#fff09a'],['#562845','#a55652','#ffd892','#c95938','#f59552','#ffe585'],['#53213d','#8f4364','#ffc878','#a75944','#eead56','#ffe79b']],
+   [['#093d68','#13699a','#79eafa','#047f77','#2be099','#d3ff96'],['#083868','#2f76aa','#56e8fb','#0a657d','#26b3b5','#75fff6'],['#062659','#303f89','#89abff','#0a597a','#208295','#60dbff']],
+   [['#1d304c','#415e77','#d9ecea','#37506b','#8299a7','#c7dfd8'],['#222346','#4c4866','#ffba56','#333658','#656379','#acabb4'],['#14204a','#432d52','#ff8361','#343354','#60688e','#aecbff']],
+   [['#243178','#515ea7','#7dfdfa','#6f87bc','#cfeaff','#f1ffff'],['#1d174d','#4f43a7','#af99ff','#505db0','#8aa3f0','#c4f8ff'],['#170f4c','#342d76','#ffdf6a','#3b407e','#7185cb','#c9dcff']],
+   [['#17114c','#4a3390','#8e77ff','#793c81','#c678b6','#ffe2ac'],['#111438','#313984','#52f1ed','#3547a5','#5672d8','#83faff'],['#171745','#3e438f','#ffd05e','#444081','#7f72bd','#eed5ff']],
+   [['#45072b','#901d35','#ff9e3a','#592232','#a94846','#ffbd5b']]
+ ];
+ reefs.push(...archipelagos);
+ skies.push(
+   ['#357a90,#bd8055 48%,#a45352','#a45352,#d66a3f 42%,#803b4b','#803b4b,#aa4762 51%,#613058'],
+   ['#037d87,#109e8b 45%,#065879','#065879,#087599 40%,#043468','#043468,#1d5085 49%,#071647'],
+   ['#3b677a,#3090a0 36%,#344366','#344366,#7f5860 50%,#412c50','#412c50,#633355 52%,#141934'],
+   ['#383f8f,#527cac 48%,#2f2f79','#2f2f79,#473b87 49%,#241657','#241657,#2e4693 42%,#181a46'],
+   ['#211445,#613675 52%,#2d1c57','#2d1c57,#154380 51%,#151848','#151848,#452b7e 55%,#100d32'],
+   ['#39102d,#891d3a 40%,#541436 65%,#190a20']
+ );
+ const fill=(color,d)=>'<path fill="'+color+'" d="'+d+'"/>';
+ const line=(color,w,d)=>'<path stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" fill="none" d="'+d+'"/>';
+ const disc=(x,y,rx,ry,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'"/>';
+ const reflect=art=>art+'<g transform="scale(-1 1)">'+art+'</g>';
+ const shade=disc(0,0,48,9,'#14204166');
+ const pyramid=shade+fill('#65303d','M-63-2L0-83 62-5 16 9Z')+
+   fill('#f99331','M-61-4L0-81 14 6Z')+fill('#ffd65b','M-61-4L0-81-23-4Z')+
+   fill('#b84e30','M0-81L61-5 14 6Z')+fill('#fff18b','M-18-58L0-82 18-58 4-54Z')+
+   line('#873d30',3,'M-40-29L10-22 37-30M-26-45L6-40 25-46')+
+   fill('#512944','M-23 1L-18-19 0-16 4 4Z')+fill('#ffe872','M-34 3L-15-9 -3-7 -9 6Z');
+ const obelisk=shade+fill('#814242','M-15 2L-10-75 0-94 11-75 15 2Z')+
+   fill('#ffbf46','M-15 2L-10-75 0-69V3Z')+fill('#ffed85','M-10-75L0-94 11-75 0-69Z')+
+   line('#fdeb85',3,'M-5-54L0-60 5-54 0-48ZM0-40V-22')+
+   fill('#c66b2f','M-24 2V-9L15-10 24-5V4L0 8Z')+fill('#ffe675','M-24-9L0-6 24-9V-4L0-1 -24-4Z');
+ const shrine=shade+fill('#743738','M-50 0V-70H50V0Z')+
+   [-36,-13,13,36].map(x=>place(fill('#f6b54f','M-9 0L-6-55H6L9 0Z')+line('#ffde74',4,'M-7-2H7M-6-49H6M-4-41V-11'),x,0)).join('')+
+   fill('#ffaa35','M-56-51L-62-70 0-88 62-70 56-51Z')+fill('#6b2947','M-48-66L0-81 48-66Z')+
+   disc(0,-68,11,11,'#fff58b')+line('#c75332',4,'M-52-55H52');
+ const dome=shade+fill('#103563','M-50-7Q-49-77 0-77Q49-77 50-7Z')+
+   fill('#13c9d4','M-45-17Q-43-70 0-71Q41-68 45-17Z')+fill('#0b879f','M-39-20Q30-29 14-67Q43-53 43-20Z')+
+   line('#b6fff9',4,'M-33-48Q-28-57-20-60M-46-23H46M0-71Q-26-47-23-23M0-71Q26-47 23-23')+
+   fill('#254772','M-54-19H54V-3L10 6H-16L-54-4Z')+line('#ffdd52',5,'M-41-11H-25M25-11H41M-6-10H6')+
+   disc(0,-73,9,6,'#c2fff7')+line('#ffdb7c',4,'M0-75V-91')+disc(0,-92,5,5,'#ff745c');
+ const sub=shade+line('#203653',8,'M0-46V-67H12')+
+   fill('#e89029','M-43-29L-69-48V-8L-43-21M-26-36L-18-55H14L31-30Z')+
+   disc(1,-27,56,25,'#f39822')+fill('#ffde4a','M-53-26Q-46-55 6-52Q48-52 56-26Z')+
+   [-26,-4,23].map(x=>disc(x,-29,10,10,'#12436b')+disc(x,-30,6,6,'#6ffafd')).join('')+
+   line('#ffeeb0',5,'M-29-44H24')+disc(54,-27,6,10,'#fff8a8');
+ const fan=shade+reflect(line('#ff487d',9,'M1 0L10-25 31-42 34-66M10-23L0-50 7-73M26-39L51-41 55-59')+
+   line('#ffbf78',4,'M13-26L31-41M31-48L34-65M51-42L55-58'))+
+   disc(0,-21,22,22,'#08a7c7')+disc(0,-24,17,17,'#afffff')+disc(-5,-29,7,7,'#fff');
+ const shipyard=shade+fill('#132d4e','M-68-26H70L52 1H-47Z')+fill('#cf4744','M-57-10H59L51 0H-49Z')+
+   fill('#8699ac','M-39-26L-32-41H-10V-67H10V-45H28L41-26Z')+
+   fill('#cdedff','M-19-58H20V-49H-19ZM-34-35H28V-27H-34Z')+
+   line('#163858',4,'M-13-55H14M0-69V-91M-19-81H21')+
+   line('#ffce58',4,'M-41-18H-31M-13-18H-3M15-18H25')+
+   fill('#ff5634','M3-94L26-89 3-81Z')+line('#496582',9,'M42-26L63-42');
+ const stacks=shade+[-24,0,24].map((x,i)=>place(
+    fill('#2b3a51','M-11 0L-9-68H9L11 0Z')+fill('#697e95','M-10 0L-8-68H-1V0Z')+
+    line('#fe7d35',6,'M-8-58H8M-8-46H8')+disc(0,-69,11,4,'#19283d')+
+    disc(-2,-78,7,6,'#e9eeffc9')+disc(7,-87,11,8,'#f8f7ffab'),x,0,i===1?1:.72)).join('')+
+    place(hangar,0,4,.97);
+ const turret=shade+line('#122340',17,'M-22-40L-48-73M0-49L-19-86M19-47L8-80')+
+   line('#c3e7f4',6,'M-23-42L-47-72M0-51L-19-86M19-49L8-80')+
+   fill('#334a67','M-47-4L-41-42 -23-54H19L44-39 51-4 0 8Z')+fill('#9eafc5','M-41-42L-23-54H19L44-39 0-30Z')+
+   line('#ffcb3a',6,'M-31-29L-28-17M-18-26L-14-14M12-19H37');
+ const nimbus=disc(0,-45,43,26,'#5652a5')+disc(-26,-47,26,19,'#98a6e4')+disc(25,-48,29,22,'#858dd9')+
+   disc(-2,-65,31,26,'#cde3ff')+fill('#d1f9ff','M-44-47Q-32-57-18-50Q-11-74 9-68Q32-67 37-52Q13-58 12-42Z')+
+   fill('#fff25a','M-5-58L-23-21 -6-24 -14 5 21-35 3-33 15-59Z')+line('#ffb546',3,'M-21-22L-4-25 -13 4');
+ const vortex=shade+[0,1,2,3,4].map(i=>place(fill(i%2?'#5e99ed':'#bfefff','M-59-18Q-27 5 56-19L46-5Q-3 16-59-5Z')+
+   line('#fff',3,'M-39-10Q-24-3-4-7'),9*Math.sin(i*1.8),-71+i*16,1.08-i*.19)).join('')+
+   fill('#ffe35c','M-31-70L-46-43 -35-44 -43-29 -16-54 -30-52Z');
+ const wings=disc(0,0,50,8,'#041c4944')+reflect(fill('#345381','M0-58L67-83 51-30 15-11 0-25Z')+
+   fill('#c3feff','M10-57L69-87 55-64 21-45 56-56 44-41 18-34 33-30 13-19Z'))+
+   place(coil,0,0,.83);
+ const planet=disc(0,-41,40,40,'#b657a3')+disc(-5,-48,34,32,'#ee8966')+
+   line('#fff1a0',6,'M-30-63Q-8-80 8-71')+line('#e7ae72',6,'M-34-51Q-11-47 27-64')+
+   line('#ffe4a5',7,'M-41-45C-120 12 110-52 38-59');
+ const rocket=shade+reflect(fill('#4771b2','M0-51L35-18 30 1 0-8Z')+
+   fill('#93baf1','M0-42L34-18 13-20Z'))+
+   fill('#e2faff','M-12-9Q-23-59 0-92Q23-59 12-9Z')+
+   fill('#ff7844','M-10-73L0-93 10-73Z')+disc(0,-49,12,12,'#28447f')+disc(-1,-50,7,7,'#61f9ff')+
+   fill('#ffc149','M-8-10H8L0 5Z');
+ const orbit=shade+disc(0,-43,44,44,'#3dd9fa')+disc(0,-43,36,36,'#313489')+
+   disc(0,-43,27,27,'#5577eb')+disc(0,-43,16,16,'#a3bcff')+disc(0,-43,9,9,'#fff')+
+   reflect(fill('#b4f7ff','M27-9L41-46 51-33 42-5Z')+line('#ffdd67',6,'M36-17L45-38'));
+ const tower=shade+fill('#411d42','M-23 0L-20-63H20L23 0Z')+
+   fill('#873558','M-20-55H0V0H-23Z')+fill('#ec4d3b','M-29-59L0-103 29-59Z')+
+   fill('#ffa445','M-27-60L0-102 -6-61Z')+line('#ffd35e',4,'M-26-58H26M-22-14H22M-11-41V-30M8-41V-30');
+ const castle=shade+place(tower,-39,0,.75)+place(tower,39,0,.75)+place(tower,0,-6,.96)+
+   fill('#472241','M-54 0V-35H54V0Z')+
+   line('#ffb92f',7,'M-53-35H-41V-28H-31V-35H-18V-28H-8V-35H6V-28H18V-35H31V-28H42V-35H53')+
+   fill('#ed6b24','M-13 2V-8Q0-34 13-8V2Z')+fill('#300e2a','M-8 2V-6Q0-24 8-6V2Z');
+ const crown=fill('#e46b13','M-33-3L-44-36 -18-23 0-53 18-23 44-36 33-3Z')+
+   fill('#ffdc46','M-29-10L-41-35 -15-18 0-51 15-18 41-35 29-10Z')+
+   line('#fff69a',4,'M-30-6H30')+fill('#d4213a','M0-30L7-20 0-13 -7-20Z');
+ const emblems=[
+   [pyramid,obelisk,shrine],[dome,sub,fan],[shipyard,stacks,turret],
+   [nimbus,vortex,wings],[planet,rocket,orbit],[tower,castle,crown]
+ ];
+ function outpost(book,z,k){
+   const art=emblems[book-3],main=art[z],side=art[(z+1)%3],rear=art[(z+2)%3];
+   const accent=[palm(0,0,.88),coral(0,0,.99),radar,coil,shard(0,0,.95,-16,true),tower][book-3];
+   if(book===8){
+     if(k===3)return place(tower,61,101,.81)+place(tower,179,101,.81)+place(fort(2),120,110,1.04)+place(crown,120,46,.86);
+     return [
+       place(tower,125,96,.91)+place(tower,74,105,.54)+place(tower,169,105,.54),
+       place(castle,122,104,.93)+place(turret,58,109,.48)+place(turret,180,109,.48),
+       place(orbit,123,98,1.01)+place(tower,66,107,.76)+place(tower,174,107,.76)+place(crown,122,65,.56)
+     ][k];
+   }
+   if(k===3)return place(main,73,94,.86)+place(side,174,99,.66)+place(fort(z),124,110,1.02);
+   if(k===0)return place(accent,65,97,.75)+place(main,121,100,1.04)+place(accent,178,110,.51);
+   if(k===1)return place(main,79,100,.82)+place(accent,184,96,.63)+place(side,146,107,.85);
+   return place(rear,165,96,.72)+place(main,93,102,.97)+place(main,150,112,.51);
+ }
+ function backdrop(book,z){
+   // 小地圖圖飾避開四個關卡的固定點位，永遠不會攔截點擊。
+   const cloud=disc(0,0,49,8,'#b6e4ff69')+disc(-7,-12,23,18,'#ddf5ff91')+disc(21,-9,18,12,'#d9f2ffc9');
+   const wave=fill('#ffca654d','M-117 15Q-52-3-21-37Q-5-13 107 8L19 17Z')+fill('#ffd6879d','M-117 15Q-52-3-21-37L-29-9Z');
+   const spark=fill('#ffe27b','M0-15L3-3 13 0 3 3 0 15-3 3-13 0-3-3Z');
+   const cog=disc(0,0,22,22,'#263d5b')+disc(0,0,13,13,'#8bbad0')+
+     Array.from({length:8},(_,i)=>'<g transform="rotate('+45*i+')">'+line('#263d5b',9,'M0-17V-25')+'</g>').join('');
+   const fish=fill('#a7fff6','M-25-7L-13-2Q3-18 24-1Q7 12-13 2L-25 8Z')+disc(14,-1,2,2,'#104f70');
+   const crack=line('#ff9848',3,'M-55-28L-37-8-32-16-13 3 8 4 12 15 59 22M-12 3L-10-8 5-20');
+   let art='';
+   if(book===3){
+     art=place(wave,101,267,1.45)+place(wave,508,80,.88)+place(wave,711,351,1);
+     art+=place(pyramid,108,265,.58)+place(palm(0,0,.7),158,268);
+   }else if(book===4){
+     for(let i=0;i<11;i++)art+=disc(88+(71*i)%615,40+(i*37+z*61)%475,4+3*(i%3),4+3*(i%3),'#99f4ed36');
+     art+=place(fish,99,227,.97)+place(fish,145,241,.78)+place(fish,81,253,.7)+place(sub,675,368,.75);
+   }else if(book===5){
+     art=place(shipyard,95,262,.74)+place(shipyard,690,379,.65)+place(cog,438,78,.82)+place(cog,472,72,.45);
+   }else if(book===6){
+     art=place(cloud,72,223,1.54)+place(cloud,503,96,1.18)+place(cloud,722,386,1.56)+place(nimbus,86,286,.62);
+     art+=line('#ffe991',4,'M689 310L675 336 690 331 676 357');
+   }else if(book===7){
+     art=place(planet,96,285,.99)+place(planet,696,385,.67)+place(rocket,474,91,.5);
+   }else{
+     art=place(crack,90,257,1.7)+place(crack,691,366,1.5)+place(crack,429,76,.65)+place(crown,104,260,.73);
+   }
+   for(let j=0;j<18;j++)art+=place(spark,(j*337+z*89+61)%777,20+(j*131+z*25)%521,.18+.12*(j%5));
+   return '<g opacity=".74">'+art+'</g>';
+ }
  function station(book,z,k){
+   if(book>=3)return outpost(book,z,k);
    if(k===3){
     const left=book===1?[cabana(66,95,.76,'#fe4e42'),place(volcano,74,93,.78),spires(72,95,.8)]:[place(zeppelin,86,63,.78),place(coil,73,94,.82),place(starCity,77,95,.8)];
     return left[z]+(book===1&&z===0?coral(180,103,.88):shard(175,106,.71,14,book===2))+place(fort(z),126,110,1.04);
@@ -1799,7 +2089,7 @@ scope.Rules={formation,skill,MAX_CREW,clean,create,move,tick,pulse,finish,curren
    const shore='M14 109L32 92 52 89 62 77 110 71 134 76 158 73 186 83 195 91 220 98 229 112 216 119 193 121 171 131 133 135 101 130 62 134 43 123 23 122Z';
    const land='M28 106L52 89 72 88 82 78 123 78 137 82 167 78 185 94 210 97 216 108 188 115 168 123 128 124 103 120 69 124 51 116Z';
    const p=(x,y,s,f)=>ice?pines(x,y,s):palm(x,y,s,f);
-   const set=[
+   const set=book?null:[
     [place(hangar,116,99,.86)+p(70,102,.94)+p(158,94,.74,true)+p(183,108,.61,true),
      place(mill,89,95,.78)+place(mill,133,87,.51)+place(hangar,158,110,.66)+p(58,107,.69),
      peak(88,96,.91,false)+place(radar,140,100,1.03)+p(176,105,.86,true)+p(65,101,.7)],
@@ -1817,14 +2107,15 @@ scope.Rules={formation,skill,MAX_CREW,clean,create,move,tick,pulse,finish,curren
     '<path d="M37 120l12-9 11 11-14 4ZM187 119l10-13 13 12-14 5ZM73 132l6-6 9 5-8 4Z" fill="'+low+'"/><path d="M37 120l12-9-3 11ZM187 119l10-13-1 12Z" fill="'+light+'"/></svg>';
  }
  const coords=[[23,21],[71,36],[26,64],[74,81]];
- function seaArt(z,open,book){
+ function seaArt(z,open,book,last){
    const offset=book*12+z*4;
    let svg='<svg class="chart" aria-hidden="true" viewBox="0 0 800 560" preserveAspectRatio="none">';
    for(let j=0;j<144;j++){
      const x=(j*73+17+z*99)%821,y=(j*j*37+j*43+71)%560;
      svg+='<path d="M'+x+' '+y+'h'+(4+j%17)+'" stroke="#ccffff" opacity="'+(.13+j%4*.06)+'" stroke-linecap="round" stroke-width="'+(1+j%3)+'"/>';
    }
-   if(book){
+   if(book>=3)svg+=backdrop(book,z);
+   else if(book){
      const shoals='<ellipse fill="#56f2ed" opacity=".24" rx="46" ry="18"/><path fill="#fae29c" d="M-30 2L-12-7 14-9 32 1 3 8Z"/><path fill="#0d8165" d="M-21 2L-4-10 12-7 18 1Z"/>';
      const cloud='<path fill="#ffffff" opacity=".49" d="M-56 0Q-61-14-37-14Q-19-49 1-29Q24-33 29-18Q61-23 62 0Z"/>';
      const spark='<path fill="#fff2a5" d="M0-12L3-2 10 0 3 2 0 12-3 2-10 0-3-2Z"/>';
@@ -1839,38 +2130,39 @@ scope.Rules={formation,skill,MAX_CREW,clean,create,move,tick,pulse,finish,curren
    const lines=['M184 118 C299 105 312 207 429 186 S508 193 568 202','M568 202 C774 297 402 268 345 307 S247 384 208 358','M208 358 C62 379 212 485 372 444 S488 427 592 454','M592 454 C700 563 467 507 398 560'];
    function path(d,i){
      const lit=open>i,paint=lit?'#ffde4d':'#cdf8ff';
-     return '<path d="'+d+'" stroke="#063d6f" stroke-width="12" opacity=".42"/><path d="'+d+'" stroke="'+paint+'" stroke-width="6" stroke-dasharray="'+(lit?['12 11','15 10 3 10','8 12 8 12 22 12'][book]:'4 12')+'" opacity="'+(lit?1:.87)+'"/>';
+     return '<path d="'+d+'" stroke="#063d6f" stroke-width="12" opacity=".42"/><path d="'+d+'" stroke="'+paint+'" stroke-width="6" stroke-dasharray="'+(lit?['12 11','15 10 3 10','8 12 8 12 22 12'][book%3]:'4 12')+'" opacity="'+(lit?1:.87)+'"/>';
    }
    svg+='<g stroke-linecap="round" fill="none">';
    if(z)svg+=path('M398 0C348 62 270 53 184 118',offset-1);
-   lines.slice(0,z===2?3:4).forEach((d,j)=>svg+=path(d,offset+j));svg+='</g>';
+   lines.slice(0,last?3:4).forEach((d,j)=>svg+=path(d,offset+j));svg+='</g>';
    svg+=`<g transform="translate(723 76)" stroke="#e4ffff" fill="none" opacity=".68">
    <circle r="43" stroke-width="2"/><circle r="37" stroke-width="4" stroke-dasharray="1 7"/>
    <path d="M0-52L9-8 53 0 9 8 0 52-9 8-53 0-9-8Z" fill="#ffffff33" stroke-width="2"/>
    <path fill="#fff" d="M0-52L9-8 0 0-9 8-53 0H0V52L9 8 0 0Z"/></g>`;
    const ship='<path fill="#bafaff77" d="M-56-6L20-4 20 6-66 10-35 2Z"/><path d="M-17-8H14L30 0 16 10H-19Z" stroke="#163957" stroke-width="3" fill="#f6dec2"/><path fill="#ff5b2e" d="M-17-5H0V7H-17Z"/><path fill="#2c6695" d="M3-5H13L20 0 12 5H3Z"/>';
    if(book===2)svg+=place(zeppelin,111,255,.69)+place(zeppelin,681,341,.49);
-   else svg+=place(ship,book===1?243:79,249,1.01)+place(ship,693,354,.77);
-   for(const [x,y,k] of [[34,40,.67],[463,64,.62],[725,502,.58],[42,473,.91],[439,354,.47]]){
+   else if(book<3)svg+=place(ship,book===1?243:79,249,1.01)+place(ship,693,354,.77);
+   if(book<3)for(const [x,y,k] of [[34,40,.67],[463,64,.62],[725,502,.58],[42,473,.91],[439,354,.47]]){
      svg+=place('<path d="M-21 0Q-9-6 0 4Q9-7 21-1M4 12Q12 8 17 15Q23 9 32 12" stroke="#f4ffff" stroke-width="4" fill="none" opacity=".82"/>',x,y,k);
    }
    return svg+'</svg>';
  }
  window.SeaChart=function(C,s,open,ic,stars,pad,book=0){
-   if(!Number.isInteger(book)||book<0||book>2)book=0;
-   const base=book*12;
+   if(!Number.isInteger(book)||book<0||book>=C.regions.length||book*12>=C.maps.length)book=0;
+   const base=book*12,regions=C.regions[book].slice(0,Math.ceil((C.maps.length-base)/4));
    const active=s.selected>=base&&s.selected<base+12?Math.floor((s.selected-base)/4):0;
    let html='<div class="zoneTabs" role="group" aria-label="前往戰區">';
-   C.regions[book].forEach((zone,z)=>{
+   regions.forEach((zone,z)=>{
      const count=s.stars.slice(base+z*4,base+z*4+4).reduce((a,b)=>a+b,0);
      html+='<button data-action="zone-'+z+'" aria-pressed="'+(z===active)+'"><span>'+zone+'</span><small>'+ic('star')+count+' / 12</small></button>';
    });
    html+='</div><div id="atlas" tabindex="0" aria-label="戰役航線，捲動查看其他戰區">';
-   for(let z=0;z<3;z++){
-     const water=book?' style="--waters:linear-gradient('+skies[book-1][z]+')"':'';
-     html+='<section class="archipelago tiles sea'+z+'" id="sea'+z+'"'+water+'>'+seaArt(z,open,book);
+   for(let z=0;z<regions.length;z++){
+     const water=book?' style="--waters:linear-gradient('+skies[book-1][z]+')'+(regions.length===1?';min-height:max(100%,435px)':'')+'"':'';
+     html+='<section class="archipelago tiles sea'+z+'" id="sea'+z+'"'+water+'>'+seaArt(z,open,book,z===regions.length-1);
      coords.forEach(([x,y],k)=>{
        const id=base+z*4+k,lock=id>open,done=!!s.stars[id],current=id===s.selected;
+       if(id>=C.maps.length)return;
        const name=C.maps[id][0];
        html+='<button style="left:'+x+'%;top:'+y+'%" class="stop '+(done?'done ':'')+(current?'selected ':'')+(k===3?'fort':'')+'" data-action="level-'+id+'" aria-label="第 '+(id+1)+' 關 '+name+(lock?' 尚未解鎖':' '+s.stars[id]+' 星')+'" '+(lock?'disabled':'')+'>'+
           island(z,k,book)+'<span class="label"><b>'+pad(id+1)+'</b>'+name+(lock?ic('lock'):'')+'</span>'+
@@ -1878,7 +2170,7 @@ scope.Rules={formation,skill,MAX_CREW,clean,create,move,tick,pulse,finish,curren
      });
      html+='</section>';
    }
-   return html+'</div><div class="mapFooter"><span>'+ic('star')+' '+s.stars.reduce((a,b)=>a+b,0)+' / 108</span><span>沿航線闖關，向下捲動看更多</span></div>';
+   return html+'</div><div class="mapFooter"><span>'+ic('star')+' '+s.stars.reduce((a,b)=>a+b,0)+' / '+C.maps.length*3+'</span><span>' + (regions.length===1?'終章　・　攻下第 100 關':'沿航線闖關，向下捲動看更多') + '</span></div>';
  };
 })();
 
@@ -2363,7 +2655,24 @@ const colors=[
  [0x293d95,0x97dcff,0xfaeeff,0x1a73b6,0x9affe7,0xffd7f7,0x91dbff],
  [0x7960ea,0xfbb9f0,0xefffff,0x3b84c8,0xffc6ed,0xeeecff,0xfff9e9],
  [0x172853,0x9588ff,0xf7e972,0x19487b,0xd28cff,0xbcbfff,0xe8d7ff],
- [0x0e0b41,0x6a3bc6,0xf6a8ff,0x181553,0x25fbff,0xa58bff,0xb4beff]
+ [0x0e0b41,0x6a3bc6,0xf6a8ff,0x181553,0x25fbff,0xa58bff,0xb4beff],
+ // 天頂、天際線、日光、海底、浪花、霧色、主光、橋面、環境光。
+ [0xec762c,0xffe2ab,0xfff6b9,0x147679,0x71e7cc,0xffe6b7,0xffdc9c,0xffe0b8,0xfff1d1],
+ [0xc93568,0xff9967,0xffde91,0x523254,0xfd9357,0xf6b681,0xffaf76,0xedbba9,0xffe2d4],
+ [0x272068,0x6053b0,0xffdda2,0x153875,0x2fcab8,0xadaaff,0xffcd97,0xb6bdef,0xe7c3fa],
+ [0x0b7cbf,0x3de3c6,0xe7ffe4,0x005866,0x25f4a4,0x73ffdf,0xe3fff9,0xacf9e6,0xe3ffef],
+ [0x163474,0x18adc6,0x65ffff,0x082754,0x16cba8,0x7be4eb,0xb0ffea,0xa3e1f7,0x98dfec],
+ [0x091745,0x126585,0x3affe0,0x080f46,0x008eab,0x299cbc,0xaffced,0x7ba5d6,0x77bce7],
+ [0x304f89,0xa7bfd5,0xe9ffff,0x294e78,0x80c6e5,0xc9e7f4,0xe8ffff,0xc9e2f6,0xbce7fe],
+ [0x6d444e,0xff8957,0xffe68a,0x2c3959,0xe6754e,0xe6a278,0xffca98,0xe4cbb2,0xf8e6e1],
+ [0x19172a,0x773651,0xff7352,0x191c44,0x9e3860,0xaa698b,0xffc69a,0xcc9cb1,0xe4b9cd],
+ [0x373880,0x8691ee,0xeff4ff,0x333972,0x9298ff,0xa7b2ff,0xc6d7ff,0xb8c5ff,0xbad4fb],
+ [0x170732,0x9344b1,0xffbaf4,0x2e1450,0xad45cb,0xc279e8,0xfcaff9,0xd0aeed,0xb9c4ff],
+ [0x061836,0x186491,0x68fdff,0x071948,0x2a86db,0x659de5,0x99efff,0x8bb7e7,0x75cef4],
+ [0x100b47,0x343287,0xff9cfe,0x100f40,0x6951cc,0x8073df,0xb7ceff,0x9cafff,0xcabafe],
+ [0x020d30,0x174e6e,0x79ffff,0x04153a,0x0b8b9a,0x328498,0xe2ffff,0x90dce6,0xc1f1fe],
+ [0x09031f,0x582562,0xff89d9,0x160c3d,0xb7389b,0x86439e,0xf3baff,0xca9de8,0xd7c2ff],
+ [0x2d062d,0x9c1d34,0xffcb63,0x361435,0xec452a,0xd85c46,0xffd58e,0xffc695,0xffd4d1]
 ];
 const cube=new T.BoxGeometry(), sphere=new T.SphereGeometry(1,18,10),rock=new T.DodecahedronGeometry(1),geoCache=new Map();
 const solid=new T.MeshPhongMaterial({vertexColors:true,shininess:13,specular:0x192331});
@@ -2416,9 +2725,9 @@ function seeded(seed){
 }
 function makeSky(){
  const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{
-  top:{value:C(0)},mid:{value:C(0)},sun:{value:C(0)},night:{value:0}
+  top:{value:C(0)},mid:{value:C(0)},sun:{value:C(0)},night:{value:0},horizon:{value:C(0)},seam:{value:0}
  },vertexShader:'varying vec3 w; void main(){w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec3 w; uniform vec3 top,mid,sun;uniform float night;
+ fragmentShader:`varying vec3 w; uniform vec3 top,mid,sun,horizon;uniform float night,seam;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float noise(vec2 p){
  vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
@@ -2434,6 +2743,7 @@ function makeSky(){
  color=mix(color,cloud,cl*.94);
  color+=sun*(.42*exp(-dist*4.)+.46*exp(-dist*11.)+.65*(1.-smoothstep(.051,.053,dist)));
  color+=night*(.62*vec3(.08,1.,.61)*max(0.,1.-abs(d.y-.23-.08*sin(d.x*8.))*7.)*noise(vec2(d.x*51.,2.))+step(.997,hash(floor(d.xy*320.)))*.72);
+ color=mix(color,horizon,seam*(1.-smoothstep(-.08,.045,d.y)));
  gl_FragColor=vec4(color,1.);
  #include <colorspace_fragment>
  }`});
@@ -2539,6 +2849,183 @@ function island(zone,i){
    }
  });
 }
+// 每冊共用三款合併網格。背景島只有一個繪製批次，裝飾不進入碰撞計算。
+const hoop=new T.TorusGeometry(1,.058,8,44);
+const gem=new T.OctahedronGeometry(1);
+const cone=new T.CylinderGeometry(.025,1,1,8);
+function landmark(book,variant){
+ const gold=0xffb72c,light=0xffeb89,steel=0x657898,dark=0x213352,ink=0x131e36;
+ const cyan=0x59fffb,white=0xe9f6ff,purple=0x8741be,red=0xd91941;
+ const rand=seeded(963+book*53+variant*127);
+ return bundle((p,b,t)=>{
+  const h=4+variant,sign=variant===1?-1:1;
+  if(book===3){
+   // 帶太陽紋的沙岩門、階梯神殿與斷柱。
+   const sand=0xe69d50,stone=0xffce79,rust=0xa65028,jade=0x0e858c;
+   t(rust,0,-1.08,0,4.9,5.8,1.94,10);t(sand,0,-.04,0,4.62,5.02,.39,10);
+   for(let i=0;i<9;i++){
+    const a=i*2*PI/9;
+    p(rock,i%2?stone:sand,4.6*Math.cos(a),-.91,4.8*Math.sin(a),1.66,.62+rand()*.65,1.14,0,-a,.1);
+   }
+   if(variant===0){
+    for(let j=0;j<8;j++){
+     const w=6.8-j*.72;
+     b(j%2?stone:sand,0,.43+j*.57,0,w,.59,w);
+     b(rust,0,.16+j*.57,0,w+.12,.13,w+.12);
+    }
+    p(cone,gold,0,5.24,0,1.28,1.62,1.28);
+    b(jade,0,1.05,3.43,1.1,1.82,.23);
+   }else{
+    for(const s of [-1,1]){
+     b(stone,s*2.06,h*.5,0,1.52,h,1.78);
+     for(const y of [.3,h-.28])b(rust,s*2.06,y,0,1.94,.48,2.09);
+     b(jade,s*2.06,h*.51,.899,.48,h*.67,.052);
+     for(let j=0;j<3;j++)b(gold,s*2.06,h*.31+j*.79,.94,.22,.22,.09,0,0,.785);
+    }
+    b(stone,0,h+.2,0,6.57,.72,2.18);
+    b(jade,0,h+.67,0,6.87,.26,2.42);
+    t(gold,0,h+1.08,1.05,1,1,.43,30,0,PI/2);
+    t(light,0,h+1.08,1.3,.74,.74,.12,30,0,PI/2);
+   }
+   for(let i=0;i<4;i++){
+    const x=(i%2?1:-1)*2.7,z=i<2?2.95:-2.85;
+    t(rust,x,.28,z,.68,.83,.32,10);
+    t(stone,x,1.3,z,.45,.54,1.88,12);
+    t(jade,x,2.26,z,.54,.45,.17,12);
+    if(i%2===variant%2)p(cone,gold,x,2.96,z,.48,1.33,.48);
+   }
+  }else if(book===4){
+   // 珊瑚礁、海葵與巨型珍珠貝。
+   p(rock,0x106279,0,-.81,0,5.45,1.15,4.68);
+   p(rock,0x159e91,0,-.32,0,4.91,1.06,4.29);
+   for(let i=0;i<10;i++){
+    const a=PI*i/5,x=3.42*Math.cos(a),z=3.18*Math.sin(a),size=.63+rand()*.65;
+    const tint=[0xff617c,0xfc9039,0xb45af8,0x19e2be][(i+variant)%4];
+    p(rock,tint,x,.78,z,.36,1.77*size,.43,0,a,.23);
+    for(const s of [-1,1]){
+     p(rock,tint,x+s*.48,1.21*size,z,.23,.78*size,.26,0,0,-s*.88);
+     p(rock,tint,x+s*.83,1.86*size,z,.21,.57*size,.25);
+     p(gem,light,x+s*.83,2.46*size,z,.16,.22,.16);
+    }
+   }
+   for(let i=-4;i<=4;i++){
+    const a=i*.305;
+    p(rock,i%2?0x8ffaea:0x42d0ce,Math.sin(a)*1.55,1.32+Math.cos(a)*1.69,-1.18,.82,2.33+.27*variant,.45,-.23,0,-a);
+   }
+   t(0x32409a,0,1,.5,2.56,1.27,1.14,12);
+   p(sphere,0xf8deff,0,2.87,.67,1.49,1.49,1.49);
+   p(sphere,white,-.53,3.54,1.84,.28,.28,.22);
+  }else if(book===5){
+   // 艦體甲板、艦橋與雙聯艦砲。
+   b(ink,0,-.57,0,5.34,2.85,12.8);
+   b(steel,0,.71,0,5.99,.82,13.23);
+   for(const s of [-1,1]){
+    b(gold,s*2.74,1.14,0,.18,.04,12.61);
+    b(red,s*2.69,-.37,0,.1,.53,12.8);
+    for(let j=0;j<8;j++)b(cyan,s*3,.72,5.46-j*1.54,.07,.19,.48);
+   }
+   b(dark,0,2.31,-1.75,3.67,2.54,4.1);
+   for(let j=0;j<2;j++){
+    b(white,0,3.66+j*.86,-1.78,3.9-j*.62,.37,3.86-j*.5);
+    b(0x23759e,0,4.06+j*.86,-1.78,3.53-j*.62,.45,3.57-j*.5);
+   }
+   b(steel,0,5.36,-1.78,3.65,.28,3.57);
+   t(dark,0,6.51,-1.77,.14,.24,2.33,10);
+   b(gold,0,7.62,-1.77,2.47,.35,.51,0,variant*.47);
+   b(red,0,8,-1.77,.27,.55,.27);
+   for(let j=0;j<2;j++){
+    const z=2+j*2.89;
+    t(dark,0,1.56,z,1.2,1.46,.86,10);
+    b(steel,0,2.22,z,1.94,1.05,1.58);
+    for(const s of [-1,1]){
+     t(ink,s*.45,2.71,z+1.39,.19,.25,2.4,10,0,1.32);
+     t(gold,s*.45,2.98,z+2.49,.22,.22,.29,10,0,1.32);
+    }
+   }
+  }else if(book===6){
+   // 三層導電環包圍晶核，避雷針連著折線電弧。
+   t(ink,0,-.54,0,3.37,4.71,2.73,8);
+   t(steel,0,.94,0,3.42,3.68,.41,8);
+   t(dark,0,2.48,0,1.46,2.97,2.81,8);
+   t(cyan,0,3.82,0,1.63,1.83,.31,8);
+   for(let j=0;j<3;j++){
+    const r=2+j*.51;
+    p(hoop,j===1?purple:cyan,0,4.69+j*1.13,0,r,r,r,PI/2+.17*j,0,0);
+   }
+   p(gem,0xca94ff,0,5.75,0,1.2,2.47,1.2);
+   for(const s of [-1,1]){
+    const x=s*3.48;
+    t(steel,x,2.21,0,.2,.41,6.34,8);
+    p(cone,gold,x,6.1,0,.43,1.76,.43);
+    b(white,x*.76,6.85,.18,.23,1.99,.2,0,0,-s*.99);
+    b(cyan,x*.51,6.72,.18,.23,1.45,.2,0,0,s*.25);
+    b(white,x*.32,6.94,.18,.23,2.25,.2,0,0,-s*.91);
+   }
+  }else if(book===7){
+   // 帶行星環的星球、衛星、漂浮岩帶。
+   const paint=[0xba79ff,0x26bac0,0xf05e8c][variant];
+   p(sphere,paint,0,2.47,0,3.28,3.28,3.28);
+   for(let j=0;j<3;j++){
+    const r=4.51+j*.58;
+    p(hoop,[gold,white,paint][j],0,2.47,0,r,r,r,1.28,.48*sign,.18);
+   }
+   for(let j=0;j<12;j++){
+    const a=2*PI*j/12,x=Math.cos(a)*5.25,y=Math.sin(a)*2.17,z=Math.sin(a)*4.55;
+    const r=.22+rand()*.54;
+    p(rock,j%2?steel:0x9d8fc8,x,2.8+y,z,r,r*.7,r*.82,0,a);
+   }
+   p(sphere,0xffe2a0,sign*3.49,6.45,-2.77,1.03,1.03,1.03);
+  }else{
+   // 終焉王城的黑曜石城牆、紅晶窗與鎏金尖塔。
+   const basalt=0x49294b;
+   t(ink,0,-.43,0,4.89,5.75,2.44,8);
+   b(basalt,0,1.76,0,7.23,3.45,5.93);
+   for(let j=0;j<5;j++){
+    b(ink,0,3.65,.94*(j-2),7.44,.66,.48);
+    b(red,0,2.28,.94*(j-2),7.28,1.12,.22);
+   }
+   b(ink,0,3.64,0,7.55,.63,5.96);
+   b(gold,0,3.95,0,7.69,.18,6.01);
+   for(const [x,z,top] of [[-2.85,2.37,5.3],[2.85,2.37,5.3],[-2.85,-2.37,6.2],[2.85,-2.37,6.2],[0,0,h+3.24]]){
+    t(basalt,x,top/2,z,1.14,1.3,top,8);
+    t(gold,x,top,z,1.3,1.25,.26,8);
+    t(ink,x,top+.4,z,1.47,1.31,.58,8);
+    p(cone,red,x,top+1.96,z,1.64,2.82,1.64);
+    p(gem,gold,x,top+3.45,z,.22,.61,.22);
+    for(const s of [-1,1])b(light,x+s*1.09,top-1,z,.11,1.21,.29);
+    b(light,x,top-1,z+1.09,.29,1.21,.11);
+   }
+  }
+ });
+}
+function regalia(boss){
+ const crown=bundle((p,b,t)=>{
+  const gold=0xffb426,amber=0xffde62,ink=0x3a1539,opal=0x6afffa;
+  t(gold,0,.53,0,.91,.84,.23,10);
+  t(ink,0,.69,0,.93,.92,.12,10);
+  for(let k=0;k<7;k++){
+   const a=k*PI*2/7;
+   p(cone,k===0?amber:gold,.72*Math.sin(a),1.01,.72*Math.cos(a),.25,k===0?1.13:.82,.25,.24*Math.cos(a),0,-.24*Math.sin(a));
+  }
+  p(gem,opal,0,.72,1,.18,.26,.14);
+ });
+ const wings=bundle((p,b)=>{
+  for(const s of [-1,1]){
+   for(let j=0;j<4;j++){
+    const a=-s*(.6+j*.33),x=s*(2.13+j*.21),y=2.39-.41*j;
+    p(gem,0x371438,x,y,-1.03,.47,2.04,.33,0,0,a);
+    p(gem,0xffb011,x,y,-.82,.36,2,.21,0,0,a);
+    p(gem,0xffea91,x,y,-.69,.12,1.76,.16,0,0,a);
+   }
+   b(0x3c1631,1.38*s,1.57,-.79,.62,1.87,.41,0,0,-.32*s);
+   p(gem,0x4affff,1.54*s,2,-.52,.28,.54,.27);
+  }
+  p(hoop,0xffd435,0,2.31,-1.39,2.07,2.07,2.07);
+ });
+ boss.getObjectByName('head').add(crown);
+ boss.getObjectByName('trunk').add(wings);
+ return [crown,wings];
+}
 function vessel(){
  return bundle((p,b,t)=>{
    t(0x213852,0,.2,0,1.06,.72,.95,8);b(0x294669,0,.05,0,2.2,1.1,6);
@@ -2549,7 +3036,7 @@ function vessel(){
  });
 }
 function gate(type){
- const color={multi:0xffab0a,crew:0x00ccff,loss:0xff4659,neutral:0xcadae6,shield:0x41ecae}[type],g=new T.Group();
+ const color={multi:0xffab0a,crew:0x00ccff,loss:0xff4659,neutral:0xcadae6,energy:0xb252ff,shield:0x41ecae}[type],g=new T.Group();
  g.add(bundle((p,b,t)=>{
    for(const s of [-1,1]){
      b(0x25304c,s*1.6,1.46,0,.16,2.92,.29);
@@ -2558,6 +3045,13 @@ function gate(type){
        b(0x20304a,s*1.6,h,0,.34,.36,.46);
        b(color,s*1.6,h,.245,.21,.2,.05);
      }
+   }
+   if(type==='energy'){
+    for(const s of [-1,1]){
+     b(0xfff7a3,s*1.53,1.77,.235,.134,.45,.092,0,0,-.48);
+     b(0xfff7a3,s*1.53,1.46,.235,.134,.45,.092,0,0,-.48);
+     b(0xfff7a3,s*1.53,1.62,.235,.34,.096,.092);
+    }
    }
    b(0x213859,0,3,0,3.44,.18,.36);
    b(color,0,3,.2,3.47,.11,.06);b(color,0,.044,0,3.16,.074,.18);
@@ -2617,7 +3111,7 @@ class SeaStage{
   this.scenery=new T.Group();scene.add(this.scenery);
   this.banks=[];this.ship=vessel();scene.add(this.ship);
   this.setZone(0);
-  this.gates={multi:gate('multi'),crew:gate('crew'),loss:gate('loss'),neutral:gate('neutral'),shield:gate('shield'),box:crate(),mine:mine(),gold:coin(),bot:Units.bot()};
+  this.gates={multi:gate('multi'),crew:gate('crew'),loss:gate('loss'),neutral:gate('neutral'),energy:gate('energy'),shield:gate('shield'),box:crate(),mine:mine(),gold:coin(),bot:Units.bot()};
   this.groups={};this.used={};this.teams=[];this.bosses=[];
   for(let j=0;j<3;j++){
     const obj=Units.boss(j);obj.visible=false;obj.userData.shadowObject=this.addShade(4);
@@ -2638,22 +3132,37 @@ class SeaStage{
   this.setSkin(0);
  }
  setZone(zone,book=0){
+  if(!Number.isInteger(book)||book<0||book>8)book=0;
+  if(!Number.isInteger(zone)||zone<0||zone>2||book===8)zone=0;
   if(zone===this.zone&&book===this.book)return;
   this.zone=zone;this.book=book;
   const palette=colors[zone+3*book],u=this.sky.material.uniforms,w=this.water.material.uniforms;
   ['top','mid','sun'].forEach((a,i)=>u[a].value.set(palette[i]));
-  u.night.value=+(zone===2);
+  this.sky.scale.setScalar(book>=3?1.215:1);
+  u.horizon.value.set(palette[5]);u.seam.value=+(book>=3);
+  u.night.value=+(zone===2||book===7);
   ['base','foam','haze'].forEach((a,i)=>w[a].value.set(palette[i+3]));
   this.scene.fog=new T.Fog(palette[5],zone===2?18:22,zone===2?61:72);
-  this.sun.color.set(palette[6]);this.hemi.color.set([0xf1faff,0xffe9ef,0xa4c8ff][zone]);
-  this.path.children[0].material.color.set([0xffffff,0xffd2a7,0x7d99d6][zone]);
+  this.sun.color.set(palette[6]);this.hemi.color.set(book>=3?palette[8]:[0xf1faff,0xffe9ef,0xa4c8ff][zone]);
+  this.path.children[0].material.color.set(book>=3?palette[7]:[0xffffff,0xffd2a7,0x7d99d6][zone]);
+  this.ship.visible=book<3;
+  if(book===8&&!this.royal)this.royal=regalia(this.bosses[0]);
+  if(this.royal)for(const part of this.royal)part.visible=book===8;
   this.scenery.clear();
-  if(!this.banks[zone]){
+  const key=book<3?zone:book;
+  if(!this.banks[key]){
    const bank=[];
-   for(let k=0;k<8;k++)bank.push(island(zone,k));
-   this.banks[zone]=bank;
+   for(let k=0;k<8;k++){
+    const model=book<3?island(zone,k):k<3?landmark(book,k):bank[k%3].clone();
+    if(book>=3){
+     model.rotation.y=(k%2?1:-1)*(book===5?.32:.67)+(k%3-1)*.16;
+     model.scale.setScalar(.89+(k%3)*.045);
+    }
+    bank.push(model);
+   }
+   this.banks[key]=bank;
   }
-  this.scenery.add(...this.banks[zone]);
+  this.scenery.add(...this.banks[key]);
  }
  addShade(k){
   const a=shadow.clone();a.scale.setScalar(k);this.scene.add(a);a.visible=false;return a;
@@ -2706,17 +3215,17 @@ class SeaStage{
   sh.scale.setScalar((this.bosses.includes(m)?4.2:1.02)*scale);
  }
  hide(m){m.visible=false;if(m.userData.shadowObject)m.userData.shadowObject.visible=false}
- camera(home){
+ camera(home,finish=0){
   const cam=this.cam,a=this.ar,portrait=a<.86;
   if(home){
    if(portrait){cam.fov=60;cam.position.set(.92,3.18,6.7);cam.lookAt(-.16,2.26,-7)}
    else{cam.fov=48;cam.position.set(2.7,2.35,4.6);cam.lookAt(-1.55-a*.58,1.27,-5)}
    cam.position.y+=.027*Math.cos(this.t*.92);
   }else{
-   cam.fov=portrait?64:50;
+   cam.fov=portrait?64:50+finish*8;
    const zoom=portrait?Math.max(1,.556/a):clamp(1.05/a,1,1.16);
    cam.position.set(0,(portrait?11.8:8.8)*zoom,(portrait?14.5:10.5)*zoom);
-   cam.rotation.set(-(portrait?.51:.51),0,0);
+   cam.rotation.set(-.51+(portrait?0:finish*.053),0,0);
    cam.position.x+=this.shock*(Math.random()-.5);cam.position.y+=this.shock*(Math.random()-.5);
   }
   cam.updateProjectionMatrix();cam.updateMatrixWorld();this.sky.position.copy(cam.position);
@@ -2837,8 +3346,9 @@ class SeaStage{
            if(!c.hp){m.position.y=.28+.1*Math.sin(this.t*4);m.scale.setScalar(.69);this.pick('aura').position.set(x,.95,z+.65);text='火力 +1';color='#72fbff'}
            else{m.scale.setScalar(1);text='火力 '+Math.ceil(c.hp);color='#ffe765'}
         }else{
-          text=type==='multi'?'×'+c.v:type==='crew'?'+'+c.v:type==='loss'?'−'+c.v:type==='neutral'?'0':'盾 +1';tall=true;bg=null;y=1.77;
+          text=type==='energy'?'滿電':type==='multi'?'×'+c.v:type==='crew'?'+'+c.v:type==='loss'?'−'+c.v:type==='neutral'?'0':'盾 +1';tall=true;bg=null;y=1.77;
           if((type==='crew'||type==='loss')&&g.t-c.flash<.1){color='#ecff8c';y=1.87}
+          if(type==='energy'){color='#fff3ff';y=1.87}
           if(type==='multi'){color='#fff684';y=1.83;}
         }
       }
@@ -2853,14 +3363,20 @@ class SeaStage{
   const home=!g;this.t+=dt;
   if(this.home!==home){this.fx=[];this.home=home}
   this.setSkin(this.skin,!!this.lite&&!home);
-  this.camera(home);
+  // 最終戰在接近頭目時緩緩加寬視野，王冠與隊伍都能留在畫面內。
+  this.camera(home,!home&&this.book===8?clamp(1-(g.length-g.dist)/20):0);
   const dist=home?(Math.sin(this.t*.7)*.58+1):g.dist;
   this.ctx.clearRect(0,0,this.w,this.h);this.used={};
   this.path.position.z=dist%12;
   this.water.material.uniforms.t.value=this.t;this.water.material.uniforms.offset.value=dist;
   this.scenery.children.forEach((m,i)=>{
     const k=i%2===0?1:-1;
-    m.position.set(k*(i%3?18:22),0,((dist+81-Math.floor(i/2)*22-(i%2)*7)%88)-88);
+    if(this.book<3)m.position.set(k*(i%3?18:22),0,((dist+81-Math.floor(i/2)*22-(i%2)*7)%88)-88);
+    else{
+     const z=((dist+69-Math.floor(i/2)*22-(i%2)*7+this.zone*9)%88)-76;
+     m.position.set(k*(13.13+(i%3)*.73),this.book===7?.39*Math.cos(this.t*.63+i):0,z);
+     if(this.book===7)m.rotation.y=this.t*.084+i;
+    }
   });
   this.ship.position.set(10.7,-1.39+.13*Math.cos(this.t),((dist+63)%72)-72);
   this.ship.rotation.set(.03*Math.cos(this.t),-.58,.056*Math.sin(this.t));
@@ -2876,7 +3392,6 @@ class SeaStage{
 }
 window.SeaStage=SeaStage;
 })(THREE);
-
 
 </script>
 <script>
@@ -3047,9 +3562,13 @@ function icon(key,skin=0){
    modal='map';
    show('戰役地圖',SeaChart(C,s,R.unlocked(s),ic,starbar,pad,book),true);
    const header=$('panel').querySelector('header');
-   header.firstElementChild.outerHTML='<div class="books">'+button('book-'+(book+2)%3,ic('arrow'),'prev','aria-label="上一冊"')+
-    '<div>'+C.volumes[book]+' <small>'+pad(book*12+1)+' – '+pad(book*12+12)+'</small></div>'+
-    button('book-'+(book+1)%3,ic('arrow'),'after','aria-label="下一冊"')+'</div>';
+   const pages=C.volumes.length;
+   const range=j=>pad(j*12+1)+' – '+pad(Math.min(C.maps.length,(j+1)*12));
+   const menu=C.volumes.map((v,j)=>'<option value="'+j+'" '+(j===book?'selected':'')+'>'+range(j)+'　'+v+'</option>').join('');
+   header.firstElementChild.outerHTML='<div class="books">'+button('book-'+(book+pages-1)%pages,ic('arrow'),'prev','aria-label="上一冊"')+
+    '<label class="volume">'+C.volumes[book]+' <small>'+range(book)+'</small>'+ic('down')+'<select aria-label="切換戰役冊次">'+menu+'</select></label>'+
+    button('book-'+(book+1)%pages,ic('arrow'),'after','aria-label="下一冊"')+'</div>';
+   header.querySelector('select').addEventListener('change',ev=>map(Number(ev.target.value)));
    $('panel').classList.add('mapView');
    const a=$('atlas');
    const z=book===Math.floor(s.selected/12)?C.maps[s.selected][2]:0;scrollZone(z);
@@ -3062,17 +3581,19 @@ function icon(key,skin=0){
    a.addEventListener('scroll',()=>{
      if(!a.isConnected||modal!=='map'||!first.offsetHeight)return;
      const line=a.scrollTop+Math.min(a.clientHeight*.45,first.offsetHeight*.65);
-     markZone(a.scrollHeight-a.clientHeight-a.scrollTop<2?2:Math.min(2,Math.floor(line/first.offsetHeight)));
+     const end=C.regions[book].length-1;
+     markZone(a.scrollHeight-a.clientHeight-a.scrollTop<2?end:Math.min(end,Math.floor(line/first.offsetHeight)));
    },{passive:true});
  }
  function brief(id,day=''){
    dayShown=day;modal=day?'daily':'brief';
    const [name,,zone,target]=C.maps[id],daily=!!day;
    const action=daily?'dailygo':'start';
-   let text='<div class="heroicon">'+icon(daily?'daily':'map')+'</div><h2>'+name+'</h2><p>'+C.regions[Math.floor(id/12)][zone]+'　／　'+C.bosses[zone]+'</p>';
+   let text='<div class="heroicon">'+icon(daily?'daily':'map')+'</div><h2>'+name+'</h2><p>'+C.regions[Math.floor(id/12)][zone]+'　／　'+R.bossName(id)+'</p>';
    if(daily)text+='<div class="earn">'+(s.claimed>=day?'今日首勝獎勵已領取':ic('coin')+' 今日首勝額外 +'+C.dailyBonus)+'</div><p>每日 00:00（臺灣時間）更新。固定由沐光上陣，使用初始裝備，慢速輔助暫停生效。可重複挑戰。</p>';
    else text+='<div class="bigstars">'+starbar(s.stars[id])+'</div><p>最高分 '+s.best[id]+(s.assist?'　｜　慢速輔助已開啟':'')+'</p>';
    text+='<div class="info">上陣英雄　'+Heroes.list[daily?0:s.hero].name+'　·　'+Heroes.list[daily?0:s.hero].skill+'</div><div class="info">星級目標<p>擊敗頭目　·　至少 '+target+' 人生還　·　無人陣亡</p></div>';
+   if(!daily&&!s.stars[id])text+='<div class="earn">'+ic('coin')+' 首次通關 +'+R.firstBonus(id)+'</div>';
    if(daily)text+='<p>歷來最高挑戰分數　'+s.high+'</p>';
    show(daily?'每日挑戰':'第 '+pad(id+1)+' 關',text+opts(button(daily?'close':'map',daily?'返回':'戰役地圖'),button(action,daily?'開始挑戰':'開始作戰','primary')));
  }
@@ -3081,7 +3602,7 @@ function icon(key,skin=0){
    const cost=Heroes.tickets(s),pool=s.owned.filter(n=>!n).length,h=Heroes.list[pick];
    let body='<section class="spotlight '+(fresh?'reveal':'')+'" style="--tint:'+h.color+'"><div class="bust">'+heroArt(pick)+'</div><div>'+
      '<small>'+(fresh?'新英雄報到':pick===s.hero?'目前上陣':s.owned[pick]?'待命中':'尚未招募')+'</small>'+
-     '<h2>'+h.name+' <strong>'+h.skill+'</strong></h2><p>'+h.desc+' 冷卻 '+h.cd+' 秒。</p>'+
+     '<h2>'+h.name+' <strong>'+h.skill+'</strong></h2><p>'+h.desc+' 戰役冷卻 '+R.cooldown(pick,s.tech[4])+' 秒。</p>'+
      button('deploy-'+pick,pick===s.hero?'已上陣':s.owned[pick]?'選擇上陣':'等待招募','option',s.owned[pick]&&pick!==s.hero?'':'disabled')+
      '</div></section><div class="collection">';
    Heroes.list.forEach((a,j)=>{
@@ -3099,18 +3620,34 @@ function icon(key,skin=0){
    if(!R.skill(game))call(game.hero===1?'射程內沒有轟炸目標':'人數與護盾已滿');
  }
  function shop(){
+   const previous=modal==='shop'?$('panel').scrollTop:0;
    modal='shop';
-   let a='<h3>戰役強化 <span>每日挑戰採用固定裝備</span></h3>';
-   const rows=[['soldier','增援小隊','出發時多 1 人'],['bolt','強化彈頭','基礎傷害提高 8%'],['shield','偏轉護盾','出發時多 1 面盾並增傷 10%']];
-   rows.forEach(([k,title,sub],i)=>{
-    const lv=s.tech[i],max=lv>=3;
-    a+='<div class="row">'+ic(k,s.skin)+'<div>'+title+'　'+lv+' / 3<small>每級'+sub+'</small></div>'+button('tech-'+i,max?'已滿級':ic('coin')+R.price(lv),'option',max?'disabled':'')+'</div>';
+   const limit=R.tierLimit(s.stars),top=R.maxTech;
+   let a='<div class="labHead"><b>研發上限　'+limit+' 級</b><span>'+(limit<top?'通過第 '+((limit-2)*12)+' 關開放 '+(limit+1)+' 級':'全部研發等級已開放')+'</span></div>';
+   const rows=[
+     ['soldier','增援小隊',l=>'開局 '+(5+l)+' 人'],
+     ['bolt','強化彈頭',l=>'傷害 +'+l*8+'%'],
+     ['shield','偏轉護盾',l=>'開局 '+Math.min(3,l)+' 盾，無敵 '+(3+Math.max(0,l-3)*.25)+' 秒'],
+     ['rank','脈衝核心',l=>'初始電量 '+(40+5*l)+'，對王傷害 '+(32+12*l)],
+     ['daily','戰術指揮',l=>'英雄冷卻縮短 '+l*3+'%'],
+     ['go','連射模組',l=>'金門連射 '+Number((4.5+l*.3).toFixed(1))+' 秒']
+   ];
+   a+='<div class="research">';
+   rows.forEach(([k,title,caption],i)=>{
+     const lv=s.tech[i],locked=lv>=limit,max=lv>=top,price=R.price(lv);
+     const meter=Array.from({length:top},(_,n)=>'<u class="'+(n<lv?'filled':n<limit?'available':'')+'"></u>').join('');
+     const desc=caption(lv);
+     a+='<section><div>'+ic(k,s.skin)+'<b>'+title+'</b><strong>'+lv+' / '+top+'</strong></div>'+
+       '<div class="meter">'+meter+'</div><small>'+desc+'</small><footer><span>'+(max?'完成研發':locked?'達到本階段上限':'下一級<br>'+caption(lv+1))+'</span>'+
+       button('tech-'+i,max?'已滿級':locked?ic('lock')+'未開放':ic('coin')+price,'option'+(!locked&&s.gold>=price?' afford':''),(locked?'disabled ':'')+'aria-label="'+title+(max?'已滿級':locked?'尚未開放':'升級需 '+price+' 金幣')+'"')+'</footer></section>';
    });
+   a+='</div>';
    a+='<h3>小隊塗裝 <span>全隊外觀</span></h3><div class="skins">';
    ['海鋒藍','日焰橘','星雲紫','極光綠'].forEach((n,i)=>{
      a+=button('skin-'+i,ic('soldier',i)+n+'<span>'+(i===s.skin?'使用中':s.skins[i]?'裝備':'金幣 '+R.shops[i])+'</span>',i===s.skin?'selected':'');
    });
-   show('整備工坊',a+'</div><p class="tip">戰役與每日挑戰都能賺金幣，點選價格即可購買。</p>',false,true);
+   show('整備工坊',a+'</div><p class="tip">點選金幣價格升級。每日挑戰固定使用初始裝備。</p>',true,true);
+   $('panel').classList.add('workshop');$('panel').scrollTop=previous;
  }
  function settings(){
   modal='settings';
@@ -3123,7 +3660,7 @@ function icon(key,skin=0){
  }
  function helpPage(){
    modal='help';
-   show('作戰手冊','<div class="info">移動與瞄準<p>自動奔跑射擊。點選道路、左右滑動，或按 ← →、A D 換道。按 1、2、3 可直接選擇路線。前排抵達時只結算地面箭頭對準的車道。</p></div><div class="info">英雄技能<p>基地可免費招募並選一位英雄上陣。按 Q 或點左下頭像施放技能。冷卻完成後可再用。每日挑戰固定由沐光上陣。</p></div><div class="info">增援與補給<p>紅門每輪命中都會減少扣員數。打到 0 不扣人也不扣盾，再打就變成藍色增援門。藍門可以繼續累加，門值無上限。小隊最多 96 人，藍門溢出每 3 人換 1 金幣，未滿 3 人也算 1 枚。金門可乘 2、3 或 4 倍，並有 4.5 秒高速連射。黃箱打到 0 再穿過，火力可升至 4 級。</p></div><div class="info">偏轉護盾<p>每層提升 10% 傷害，最多 3 層。受擊先消耗一層，完全擋下該次傷害，回復 40 點能量並無敵 3 秒。無敵期間不扣人也不扣盾。</p></div><div class="info">脈衝與預警<p>來不及打到 0 就換道，注意尖刺路障與殘存敵兵。集滿能量後按空白鍵或閃電，能同時攻擊三路，或中斷頭目砲擊。紅色警戒區亮起時，請移到安全車道。按 Esc 暫停。</p></div>'+opts(button(view==='home'?'settings':'pause','返回')));
+   show('作戰手冊','<div class="info">移動與瞄準<p>自動奔跑射擊。點選道路、左右滑動，或按 ← →、A D 換道。按 1、2、3 可直接選擇路線。前排抵達時只結算地面箭頭對準的車道。</p></div><div class="info">英雄技能<p>基地可免費招募並選一位英雄上陣。按 Q 或點左下頭像施放技能。冷卻完成後可再用。每日挑戰固定由沐光上陣。</p></div><div class="info">增援與補給<p>紅門每輪命中都會減少扣員數。打到 0 不扣人也不扣盾，再打就變成藍色增援門。藍門可以繼續累加，門值無上限。小隊最多 96 人，藍門溢出每 3 人換 1 金幣，未滿 3 人也算 1 枚。金門可乘 2 至 5 倍，並有 4.5 秒高速連射，可強化至 7.5 秒。紫色滿電門能充滿脈衝，滿電時改送 20 金幣。黃箱打到 0 再穿過，火力可升至 4 級。</p></div><div class="info">偏轉護盾<p>每層提升 10% 傷害，最多 3 層。受擊先消耗一層，完全擋下該次傷害，回復 40 點能量並無敵 3 秒，護盾科技 4 級起可延長到最長 4.75 秒。無敵期間不扣人也不扣盾。</p></div><div class="info">脈衝與預警<p>來不及打到 0 就換道，注意尖刺路障與殘存敵兵。集滿能量後按空白鍵或閃電，能同時攻擊三路，或中斷頭目砲擊。紅色警戒區亮起時，請移到安全車道。按 Esc 暫停。</p></div>'+opts(button(view==='home'?'settings':'pause','返回')));
  }
  function records(){
    modal='stats';let rows='';
@@ -3169,6 +3706,7 @@ function icon(key,skin=0){
    }else html+='<div class="info">最後受擊　'+g.reason+'<p>'+({'減員門':'對準紅門持續射擊，打成正數就能增援。來不及時可用脈衝或換道。','電弧路障':'尖刺不能擊破，提前換道或保留護盾。','敵方機兵':'對準敵人持續射擊，滿能量可用脈衝清場。','頭目砲擊':'移出紅色車道，或釋放脈衝打斷頭目。'})[g.reason]+'</p></div>';
    html+=stats([['生還',g.crew],['消滅敵兵',g.kills],['本局得分',r.score]])+'<div class="earn">'+ic('coin')+' +'+r.pay+(r.bonus?'　含首勝 +'+r.bonus:'')+'</div>';
    html+='<p>最大編制 '+g.peak+' 人　·　護盾攔截 '+g.blocks+' 次，保住 '+g.saved+' 人次</p>';
+   if(!g.day&&r.bonus&&(g.id+1)%12===0&&g.id<84)html+='<p>整備工坊已開放第 '+R.tierLimit(s.stars)+' 級強化。</p>';
    if(!g.day&&r.bonus&&[0,3,7].includes(g.id))html+='<p>首通獎勵　招募券 +1，回基地可招募英雄。</p>';
    if(!r.win)html+='<p>已保留沿途金幣的 30%。'+(g.day?'每日挑戰採用固定裝備。':'可在設定開啟戰役慢速輔助。')+'</p>';
    html+=opts(button('home','回基地'),button('retry','再戰一次',(!r.win||g.day||final)?'primary':'secondary'),(r.win&&!g.day&&!final)?button('next','下一關','primary'):'');
@@ -3185,6 +3723,7 @@ function icon(key,skin=0){
     case 'converted':tone(520,1460,.19,.064,'triangle');break;
     case 'shoot':tone(275,57,.072,.019,'triangle');break;
     case 'gain':
+     if(e.what==='energy'){call(e.value?'脈衝充能完成':'能量已滿　金幣 +20',false,'protect');tone(550,1600,.23,.09);break}
      if(e.what==='multi'){
       call('×'+e.value+'　'+(e.before===R.MAX_CREW?'滿編連射':e.before+' → '+e.after+' 人'),false,'multiply');
       tone(210,1700,.18,.11,'triangle');tone(430,1900,.28,.1,'triangle',.1);break;
@@ -3193,14 +3732,14 @@ function icon(key,skin=0){
      if(e.what==='shield'&&e.value){call('護盾展開　傷害 +'+game.shield*10+'%',false,'protect');tone(355,1280,.28,.09);break}
      call(e.value?{crew:'增援 +'+e.value,shield:'護盾 +1',gold:'金幣 +'+e.value,box:'火力升級'}[e.what]:'補給已滿　金幣 +'+(e.what==='box'?18:12));
      tone(560,1250,.14,.065);break;
-    case 'warn':call(C.skills[game.zone]+'　避開紅區',true);tone(740,330,.36,.067,'triangle');break;
-    case 'boss':call(C.bosses[game.zone]+' 出現',true);tone(110,58,.51,.12,'triangle');break;
+    case 'warn':call((e.raging?'狂暴　':'')+C.skills[game.zone]+'　避開紅區',true);tone(740,330,.36,.067,'triangle');break;
+    case 'boss':call(R.bossName(game.id)+' 出現',true);tone(110,58,.51,.12,'triangle');break;
     case 'pulse':call('脈衝爆發');tone(1620,73,.48,.13,'triangle');break;
     case 'blast':tone(105,24,.43,.165,'triangle');tone(160,42,.29,.053,'sawtooth',.065);break;
     case 'break':tone(150,62,.13,.063,'triangle');break;
     case 'hurt':call(e.reason+'　−'+e.value+' 人',true);tone(180,32,.32,.13,'sawtooth');break;
     case 'dodge':call('閃避成功');break;
-    case 'shielded':call('保住 '+e.value+' 人'+(e.consume?'　無敵 3 秒':'　無敵中'),false,'protect');tone(260,980,.34,.1,'triangle');break;
+    case 'shielded':call('保住 '+e.value+' 人'+(e.consume?'　無敵 '+game.guardTime+' 秒':'　無敵中'),false,'protect');tone(260,980,.34,.1,'triangle');break;
     case 'miss':call('火力箱未擊破');break;
     case 'won':tone(425,1100,.27,.12);tone(625,1540,.39,.1,'triangle',.13);break;
     case 'lost':tone(322,50,.45,.13,'triangle');break;
@@ -3210,19 +3749,19 @@ function icon(key,skin=0){
    const g=game,b=g.state==='boss',n=b?g.boss.hp/g.boss.max:g.dist/g.length;
    $('hud').classList.toggle('boss',b);$('progress').style.width=n*100+'%';
    say('pct',Math.ceil(n*100)+'%');
-   say('roadname',b?C.bosses[g.zone]:(g.day?'每日挑戰':pad(g.id+1))+'　'+g.name);
+   say('roadname',b?R.bossName(g.id):(g.day?'每日挑戰':pad(g.id+1))+'　'+g.name);
    say('loot',g.coins);say('count',g.crew);say('power',g.power);say('shields',g.shield);
    $('surge').hidden=g.frenzy<=0;$('barrier').hidden=!g.shield&&g.guard<=0;
    if(g.frenzy>0)say('surge','連射 '+g.frenzy.toFixed(1)+' 秒');
    if(g.guard>0)say('barrier','無敵 '+g.guard.toFixed(1)+' 秒');else if(g.shield)say('barrier','護盾增傷 +'+g.shield*10+'%');
    const h=Heroes.list[g.hero],active=g.stasis||g.rush||g.recharge;
    $('cast').classList.toggle('ready',g.cool<=0);
-   $('cast').style.setProperty('--f',(1-g.cool/h.cd)*100+'%');
+   $('cast').style.setProperty('--f',(1-g.cool/g.coolMax)*100+'%');
    say('spell',g.cool>0?(active>0?'生效 '+Math.ceil(active)+'秒':Math.ceil(g.cool)+' 秒'):h.skill);
    const btn=$('pulse'),ready=g.energy>=100;
    btn.style.setProperty('--f',g.energy+'%');btn.classList.toggle('ready',ready);
    btn.lastElementChild.textContent=ready?'脈衝就緒':Math.floor(g.energy)+'%';
-   say('guide',b?(g.boss.wind?'砲擊倒數 '+g.boss.wind.toFixed(1)+' 秒':g.zone===2?'閃避雙砲可加速充能':g.zone===1?'小心連續砲擊':'閃避砲擊，持續開火'):g.id===0&&g.t<20?help[Math.floor(g.t/4)]:ready?'點閃電或按空白鍵釋放脈衝':'滑動、點車道或按 ← →');
+   say('guide',b?(g.boss.wind?'砲擊倒數 '+(g.boss.wind+Math.min(g.stasis,g.boss.wind/.4)*.6).toFixed(1)+' 秒':g.zone===2?'閃避雙砲可加速充能':g.zone===1?'小心連續砲擊':'閃避砲擊，持續開火'):g.id>=36&&g.t<4?'紫門充滿脈衝，滿電換金幣':g.id===0&&g.t<20?help[Math.floor(g.t/4)]:ready?'點閃電或按空白鍵釋放脈衝':'滑動、點車道或按 ← →');
  }
  function fire(){
    if(view!=='run')return;
